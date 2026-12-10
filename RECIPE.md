@@ -145,7 +145,8 @@ keep their size and the rooms stretch.
    - Tooltip: `<pane name or title> · <Working | Needs you | Done | Idle>`.
 10. **"Empty floors · N"**: a short band of shut windows with the plate centered. The empty floors
     themselves (a made bed, nobody home) show only when unfolded.
-11. **The lobby** (34 cells) over a 6-cell ground strip, with the season's tree by the door:
+11. **The lobby** (34 cells) over a 6-cell ground strip, with the season's tree by the door (every
+    building has one, for the feel of the season):
     - kapt:
       - Glass doors under a canopy on a granite base, with wall lamps.
       - A raised concrete landing. On its left, a long ramp with a steel handrail climbs to the
@@ -574,14 +575,14 @@ The building block, plus its own popups (opened with `openOverlay` and told apar
   | `main.js` | the block, `BUILDING_OF`, commands |
   | `towns.js` | written by `tools/towns.py` |
   | `scene.js` | town band, sky layer, cars, trees, sun math |
-  | `styles.js` | the thirteen styles' wall bands and day, night and lit colors |
+  | `styles.js` | the twelve styles' wall bands and day, night and lit colors |
   | `shell.js` | walls, lintel, ledge, plate, ground, tree |
   | `building.js` | crown, storey, empty band, lobby |
   | `asia.js` | kapt, apartment, minka |
-  | `hanok.js` | hanok |
+  | `hanok.js` | hanok (also Jeju's, with a batdam and the jeongnang at the gate) |
   | `west.js` | brownstone, terrace |
   | `vegas.js` | hotel |
-  | `jeju.js`, `tonglau.js`, `haussmann.js`, `burgher.js`, `cycladic.js`, `tinhouse.js` | one style each: Jeju stone house, Hong Kong tong lau, Paris Haussmann, Prague burgher house, Santorini Cycladic house, Reykjavik tin house |
+  | `tonglau.js`, `haussmann.js`, `burgher.js`, `cycladic.js`, `tinhouse.js` | one style each: Hong Kong tong lau, Paris Haussmann, Prague burgher house, Santorini Cycladic house, Reykjavik tin house |
   | `props.js` | vending machines, bikes, recycling corner, `frontDoor` |
   | `rooms.js` | rooms, desks, beds |
   | `residents.js` | written by `tools/residents.py` |
@@ -592,7 +593,7 @@ The building block, plus its own popups (opened with `openOverlay` and told apar
   | `mod-name.js` | `MOD = "danji"` |
 
 - **`BUILDING_OF`**: seoul → kapt, koreancountry → hanok, tokyo → apartment, countryside → minka,
-  lasvegas → hotel, newyork → brownstone, london → terrace, jeju → jeju, hongkong → tonglau,
+  lasvegas → hotel, newyork → brownstone, london → terrace (with a red K6 telephone box by the door), jeju → hanok, hongkong → tonglau,
   paris → haussmann, prague → burgher, santorini → cycladic, reykjavik → tinhouse.
 - **Town data** (`towns.js`): key, title, `place` [lat, lon], street (`road` or `fields`),
   `keepLeft`, car colors, sky, ground and parts. Sky colors, as [top, bottom] for day, sunset and
