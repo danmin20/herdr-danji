@@ -40,6 +40,7 @@ export function lintel(ctx, y) {
   const out = [band(ctx, y, h, p.wall), ...bodyTexture(ctx, y, h)];
   if (key === "minka") out.push(band(ctx, y + h - 2, 2, p.wood), band(ctx, y, 1, p.wood));
   else if (key === "brownstone") out.push(band(ctx, y + h - 2, 2, p.stone), band(ctx, y + h - 0.5, 0.5, p.stoneDark));
+  else if (key === "hotel") out.push(band(ctx, y + h - 1.5, 1.5, p.gold), band(ctx, y + h - 0.5, 0.5, p.goldDark));
   else out.push(band(ctx, y + h - 1, 1, p.wallLine));
   return out;
 }
@@ -74,7 +75,7 @@ export function ground(ctx, y) {
     return out;
   }
   // Pavers: KR and JP small, the New York sidewalk in big slabs, London's flagstones staggered.
-  const step = ctx.key === "brownstone" ? 10 : ctx.key === "terrace" ? 7 : 6;
+  const step = ctx.key === "brownstone" ? 10 : ctx.key === "terrace" ? 7 : ctx.key === "hotel" ? 8 : 6;
   const rows = ctx.key === "brownstone" ? 1 : 2;
   for (let r = 0; r < rows; r++)
     for (let gx = r * Math.round(step / 2); gx < cells; gx += step) out.push(rect(u, gx, y + 1 + r * 2, 0.5, rows === 1 ? 4 : 2, p.groundLine));

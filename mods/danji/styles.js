@@ -1,4 +1,4 @@
-// The five building styles (Korean first, then by country): their walls, colors by day and night, and
+// The six building styles (Korean first, then by country): their walls, colors by day and night, and
 // the measures shared by every drawing. Everything is in art cells (u px each). The building always
 // spans the block's full width, so its walls stay put and its rooms stretch.
 import { mix } from "./pixel.js";
@@ -9,6 +9,7 @@ export const BUILDINGS = [
   { key: "minka", title: "Old House (JP)" },
   { key: "brownstone", title: "Brownstone (US)" },
   { key: "terrace", title: "Terrace (UK)" },
+  { key: "hotel", title: "Hotel (US)" },
 ];
 
 export const ROW_H = 30;   // one row of furniture in a room
@@ -41,6 +42,7 @@ export const STYLE = {
       door: "#5d6873", doorGlass: "#9fd0e2", doorShine: "#cfeaf3", handle: "#d9dee3", lamp: "#e9e4d4",
       ground: "#cdc7bc", groundLine: "#b6b0a5", groundEdge: "#e4dfd6", plant: "#5f8f5a",
       shut: "#c9d3da", shutLine: "#b3bec7",
+      concrete: "#bfb9ad", concreteShade: "#9a9487", concreteDeck: "#dcd7cd", concreteTop: "#f4f2ed", concreteLine: "#a39d91", steel: "#e8edf1", steelShade: "#8e9aa5",
     },
     int: {
       paper: "#eef2ea", paperLine: "#dce3d8", ceiling: "#e1e6dd", base: "#b9a48b",
@@ -146,6 +148,36 @@ export const STYLE = {
       curtain: "#c6d6bd", curtainLine: "#afc3a4", lampShade: "#fbf3e4",
     },
     lit: { fan: "#f6d99a", lamp: "#ffe08a", shut: "#f0cf8e", plate: "#fffaf0" },
+  },
+  hotel: {
+    // A Las Vegas Strip hotel-casino tower: cream walls, gold mirror glass down the right with the
+    // HOTEL blade sign above it, a stepped gold crown with a CASINO marquee, a porte-cochere with
+    // chaser bulbs over a red carpet, palms. Rooms in warm cream over patterned casino carpet.
+    walls: { left: [[3, "wall"]], right: [[16, "wall"]] },
+    facade: "right",
+    pad: 3,
+    ext: {
+      wall: "#f2ebdd", wallLine: "#e2d8c4", slab: "#e9dfca", slabTop: "#fbf6ec", slabShadow: "#bfb29a",
+      gold: "#d9aa45", goldHi: "#f3d27a", goldDark: "#a67a24", trim: "#fbf6ec", trimShade: "#d9cfbb",
+      mirror: "#e3bd66", mirrorHi: "#f6e0a6", mirrorLine: "#b58b38", frame: "#5a4a32",
+      glass: "#9cc9da", glassShine: "#d4ecf3", door: "#3a3f48", brass: "#d9aa45", lamp: "#f0e2b8",
+      sign: "#b3203a", signDark: "#7e1328", signInk: "#fff3c4", bulb: "#f3e6c0",
+      carpet: "#b3203a", carpetEdge: "#d9aa45", gravel: "#cdb68e", gravelDot: "#a8946c",
+      plate: "#fbf6ec", ink: "#3a2a1a", plateOn: "#b3203a", plateOnInk: "#ffffff",
+      ground: "#d8c39b", groundLine: "#bfa880", groundEdge: "#ead8b4", shut: "#efe2c4", shutLine: "#bfa880",
+    },
+    // After dark the walls go a dusky mauve under the Strip's glow, the gold and the glass deepen.
+    night: {
+      wall: "#6f6a78", wallLine: "#635e6c", slab: "#6a6573", slabTop: "#7f7a88", slabShadow: "#45414f",
+      trimShade: "#5e5966", mirror: "#3e3830", mirrorLine: "#2e2a26", gold: "#a8843c", goldDark: "#755a28",
+      sign: "#9a1a34", signDark: "#6a1024", carpet: "#8a1830",
+    },
+    int: {
+      paper: "#efe3cf", paperLine: "#e2d2b6", ceiling: "#e6d8c0", base: "#6b2a35", rail: "#d9aa45",
+      floor: "#7a1f3a", floorLine: "#5e1630", floorTop: "#93304d", carpetDot: "#d9aa45", sill: "#fbf6ec",
+      winFrame: "#d9aa45", curtain: "#b3203a", curtainLine: "#8a1830", lampShade: "#fbf1dc",
+    },
+    lit: { lamp: "#ffe08a", shut: "#f0cf8e", plate: "#fffaf0", bulb: "#fff2b0", goldHi: "#ffe28a", signInk: "#fff8dc" },
   },
 };
 

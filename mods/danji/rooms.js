@@ -58,6 +58,7 @@ export function room(ctx, { agents, quiet, id, onAgent, laundry }) {
     for (let x = 2; x < ctx.IW; x += 4) back.push(rect(u, x, 1, 1.5, H - 1, p.paperLine));
     back.push(rect(u, 0, 3, ctx.IW, 1, p.rail));
   }
+  if (ctx.key === "hotel") back.push(rect(u, 0, 3, ctx.IW, 1, p.rail)); // a gold picture rail
   if (ctx.key === "brownstone") {
     // Wood paneling up to a chair rail under the muted green paper, on every row.
     for (let r = 0; r < rows; r++) {
@@ -108,6 +109,9 @@ function floorStrip(ctx, y) {
   const out = [rect(u, 0, y - 1, ctx.IW, 1, p.base), rect(u, 0, y, ctx.IW, 3, p.floor), rect(u, 0, y, ctx.IW, 1, p.floorTop)];
   if (ctx.key === "minka") {
     for (let x = 14; x < ctx.IW; x += 18) out.push(rect(u, x, y, 1, 3, p.tatamiEdge));
+  } else if (ctx.key === "hotel") {
+    // Casino carpet: gold dots in a diamond lattice.
+    for (let x = 1; x < ctx.IW; x += 4) out.push(rect(u, x, y + 1, 0.5, 0.5, p.carpetDot), rect(u, x + 2, y + 2, 0.5, 0.5, p.carpetDot));
   } else {
     for (let x = 5; x < ctx.IW; x += 9) out.push(rect(u, x + ((y / ROW_H) % 2) * 4, y + 1, 0.5, 2, p.floorLine));
   }
@@ -134,7 +138,7 @@ function windowOnWall(ctx, x, y) {
     out.push(rect(u, x + 8, y + 1, 1, 10, frame).opacity(0.85));
   }
   out.push(rect(u, x - 1, y + 12, 19, 1, p.sill));
-  if (ctx.key === "kapt" || ctx.key === "terrace") {
+  if (ctx.key === "kapt" || ctx.key === "terrace" || ctx.key === "hotel") {
     out.push(rect(u, x - 2, y - 1, 4, 13, p.curtain), rect(u, x + 15, y - 1, 4, 13, p.curtain));
     out.push(rect(u, x - 1, y - 1, 1, 13, p.curtainLine), rect(u, x + 17, y - 1, 1, 13, p.curtainLine));
     out.push(rect(u, x - 3, y - 2, 23, 1, p.curtainLine));
