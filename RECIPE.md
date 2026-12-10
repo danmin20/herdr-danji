@@ -84,7 +84,9 @@ keep their size and the rooms stretch.
      orange and red in autumn, bare with snow in winter.
    - Winter turns the ground white (`#f4f8fc`) and piles plowed snow along the curbs.
    - Sunset lays a warm `#ff8a3c1c` wash over the band.
-5. **The roof** stands partly in front of the town band:
+5. **The roof** stands partly in front of the town band. The cars are drawn over the roof, so a roof
+   never hides one, and the tiled roofs (minka, hanok) stand only 4 cells into the fields strip, their
+   ridge under the farm lane:
    - Korean apartment (kapt): roof gear (antenna, machine room, water tank) and a big "101" in a 3x5
      pixel font, lit `#ffe7a8` after dark.
    - Tokyo apartment: a stair house with a blue water tank and a fence.

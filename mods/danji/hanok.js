@@ -5,7 +5,7 @@
 // roof, a stone step with a pair of rubber shoes, lattice windows over a dressed stone base, the
 // jangdokdae's row of onggi pots and a dog house with a white jindo).
 import { div } from "gpui-kit";
-import { SNOW } from "./scene.js";
+import { SNOW, FIELD_ROOF } from "./scene.js";
 import { rect, mix } from "./pixel.js";
 import { LOBBY_H } from "./styles.js";
 import { walls, band, glow, facadeX } from "./shell.js";
@@ -56,8 +56,8 @@ export function facadeHanok(ctx, h, { lit, L, roomCells }) {
 
 // The crown: the ridge with raised end tiles, the tile rows (sukgiwa) down to the eaves, which sweep
 // up toward both ends; under them the rafters' undersides and their light ends, the wooden beam and a
-// band of plastered face between the posts. Only the ridge and the upper rows stand in front of the
-// town band; the open corners under the swept-up eaves show the fields carried on.
+// band of plastered face between the posts. Only the top of the ridge stands in front of the fields
+// strip, under the farm lane (FIELD_ROOF); the open corners under the swept-up eaves show the fields carried on.
 export function crownHanok(ctx) {
   const { u, p, cells } = ctx;
   const n = Math.floor(cells);
@@ -103,7 +103,7 @@ export function crownHanok(ctx) {
   out.push(rect(u, 0, BEAM, cells, FACE - BEAM, p.wood), rect(u, 0, BEAM, cells, 0.5, p.slabShadow));
   out.push(band(ctx, FACE, h - FACE, p.wall), ...walls(ctx, FACE, h - FACE), band(ctx, h - 1, 1, p.wood));
   out.push(rect(u, facadeX(ctx) + 2, FACE + 1, 12, 2, p.woodLight).opacity(0.5));
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: (ROOF + 3) * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
 }
 
 // ---------------------------------------------------------------------------------------------

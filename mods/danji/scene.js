@@ -30,6 +30,9 @@ export const SEASONS = [
 export const SNOW = "#f4f8fc";
 
 const STREET_H = 14;          // cells under the ground line
+// How far a tiled roof (minka, hanok) may stand in front of the fields strip: its ridge stays under
+// the farm lane, so a truck or a tractor never drives over the roof.
+export const FIELD_ROOF = 4;
 const CHECK_EVERY = 60000;    // ms between sky checks
 const GLOW = 40 * 60000;      // the sunset sky lasts this long either side of sunrise and sunset
 const NIGHT_TINT = "#161c38";
@@ -546,12 +549,7 @@ export function createScene(cx, get) {
       els.push(treeView(season, u, 1, time).absolute().left(x * u).top((treeBottom - TREE_H) * u));
     }
 
-    // Cars, far lane first. Each is drawn at its start, then sent to its end.
-    const order = { far: 0, farm: 1, near: 2 };
-    for (const car of [...st.cars].sort((a, b) => order[a.lane] - order[b.lane])) {
-      els.push(carEl(car, u, width, g, night));
-      if (!car.go) car.drawn = true;
-    }
+    // The cars are traffic(), drawn over the building's roof so no roof ever hides one.
 
     // A warm wash over everything at sunset.
     if (sky === "sunset") els.push(box(0, 0, wc, H, "#ff8a3c1c"));
@@ -559,7 +557,21 @@ export function createScene(cx, get) {
     return div().id("scene").relative().overflow_hidden().flex_none().w(width).h(height(u)).children(els);
   }
 
-  return { render, height, setAbove, skyLayer };
+  // The cars, far lane first, in a layer as big as the scene. The caller puts it over the building's
+  // roof (whatever of the roof stands in front of the street strip), so a car is never hidden. Each is
+  // drawn at its start, then sent to its end.
+  function traffic(u, width) {
+    const { sky } = want();
+    const g = TOWN_H, order = { far: 0, farm: 1, near: 2 };
+    const els = [];
+    for (const car of [...st.cars].sort((a, b) => order[a.lane] - order[b.lane])) {
+      els.push(carEl(car, u, width, g, sky === "night"));
+      if (!car.go) car.drawn = true;
+    }
+    return div().id("scene-traffic").relative().overflow_hidden().w(width).h(height(u)).children(els);
+  }
+
+  return { render, height, setAbove, skyLayer, traffic };
 }
 
 // The far sky's pieces in cells of `u` px: still stars at night, spread over the whole width above

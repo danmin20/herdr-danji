@@ -3,7 +3,7 @@
 // town. Each lobby returns { back, front, tree } for building.lobby() to stack around the walls, and
 // spots: where props.js's front-door things may stand, clear of the door and the tree.
 import { div } from "gpui-kit";
-import { SNOW } from "./scene.js";
+import { SNOW, FIELD_ROOF } from "./scene.js";
 import { rect, box, art, digits, digitsWidth } from "./pixel.js";
 import { LOBBY_H } from "./styles.js";
 import { walls, band, bodyTexture, glow } from "./shell.js";
@@ -87,7 +87,7 @@ export function crownMinka(ctx) {
     }
     out.push(rect(u, 0, EAVE - 1, cells, 1, SNOW).opacity(0.85));
   }
-  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: (TOP + 5) * u };
+  return { el: div().relative().w(ctx.W).h(h * u).flex_none().children(out), height: h * u, overlap: FIELD_ROOF * u };
 }
 
 // Glass doors under a canopy on two slim posts, lobby windows either side, wall lamps, a granite base.
