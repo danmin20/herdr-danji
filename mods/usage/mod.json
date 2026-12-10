@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "title": "Claude usage",
+  "palette": [
+    {
+      "title": "Claude usage: refresh",
+      "command": "usage.refresh",
+      "words": "claude plan usage limit 5-hour weekly rate 사용량 한도"
+    }
+  ]
+}
