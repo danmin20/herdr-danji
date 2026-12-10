@@ -19,6 +19,7 @@ bed, plus GitHub PR / Jira panels, a model bar and model presets. The UI is in E
 | `github-prs` | 내 PR 패널 (`gh`): 열린 PR과 최근 머지된 PR, CI·리뷰 상태, Jira 키 칩 |
 | `jira` | 나에게 배정된 미완료 Jira 이슈 패널 (상태·에픽별 묶기, PR 배지) |
 | `quickbar` | 포커스된 Claude 세션의 모델·effort 바꾸기, 프리셋 / PR / Jira 버튼 |
+| `usage` | Claude 요금제 사용량 막대: 5시간 한도와 주간 한도의 %와 리셋 시각. 15분마다, 클릭하면 바로(1분에 한 번) 새로 고침 |
 | `model-presets` | "모델 + effort" 프리셋 4개 (Quick / Balanced / Deep / Max) 창 |
 | `new-tab` | 새 탭 선택 창: 설치된 코딩 에이전트(Claude Code, Codex, Kiro …) 중 하나로 열지, 터미널로 열지 고름 |
 | `face-editor` | 비서 얼굴 도트 그림판: 칸을 칠해 머리카락·눈·표정을 바꾸고, 저장하면 비서 그림이 다시 그려짐 |
@@ -49,6 +50,9 @@ Herdr 에이전트에게 "github.com/danmin20/herdr-danji 모드 추가해줘"�
 
 // 모델 바: 아래쪽 상태 줄 같은 28px 높이 row에
 { "id": "quickbar", "type": "block", "content": { "mod": "quickbar", "props": { "bare": true } }, "size": { "px": 380 } }
+
+// 사용량 막대: 모델 바 바로 오른쪽, 같은 row에
+{ "id": "usage", "type": "block", "content": { "mod": "usage" }, "size": { "px": 340 } }
 ```
 
 `model-presets`는 블록 없이 팔레트의 `Model presets`나 quickbar의 `Presets`로 엽니다.
@@ -70,6 +74,9 @@ Cmd-Shift-T는 예전처럼 바로 새 탭을 엽니다. 이 파일을 한 번 �
 - **PR 패널**: 로그인된 `gh`.
 - **Jira 패널**: `~/.zshrc`에 `JIRA_HOST`(예: `example.atlassian.net`), `JIRA_EMAIL`, `JIRA_API_TOKEN`.
   토큰은 curl의 stdin으로만 넘깁니다. PR 패널의 Jira 칩도 이 호스트로 열립니다.
+- **사용량 막대**: Claude Code에 로그인되어 있어야 합니다(macOS). 키체인의 `Claude Code-credentials`에서
+  OAuth 토큰을 읽어 `api.anthropic.com/api/oauth/usage`를 부릅니다. 토큰은 `usage.sh` 안에서만 쓰고 curl의
+  stdin으로만 넘깁니다. 숫자는 다른 모드도 쓰도록 shared `usage.claude`에 둡니다. 팔레트 `Claude usage: refresh`.
 - **quickbar의 모델 표시**: Claude Code 상태줄 명령으로 `mods/quickbar/claude-status.sh`를 등록합니다.
   `~/.claude/settings.json`:
   ```json
@@ -90,7 +97,7 @@ Cmd-Shift-T는 예전처럼 바로 새 탭을 엽니다. 이 파일을 한 번 �
 
 - 사무실에는 침대·책상·식탁이 있습니다. **비서를 클릭**하면 대화창이 열리고, **침대·책상·식탁을 클릭**하면 비서가
   가서 자고·일하고·먹습니다. 알림·옷·돌보기 수치는 카드에 있습니다(팔레트 `Secretary: notes and care`).
-  **비서를 오른쪽 클릭**하면 메뉴가 뜹니다: `Edit`(얼굴 그림판), `Room interior`, `Notes and care`(카드). **방의 다른 곳을 오른쪽 클릭**하면 인테리어를 고릅니다: 벽(창문·소품 포함), 바닥, 침대, 책상, 식탁(+조명, 코타츠 포함). 그림은 `sprites/room/`의 종류별 파일이 그리고 `python3 sprites/room.py`가 `room-*.svg`와 `room.json`을 만듭니다. 일하는 중이면 모니터가
+  **비서를 오른쪽 클릭**하면 메뉴가 뜹니다: `Edit`(얼굴 그림판), `Notes and care`(카드). 방 인테리어는 Danji 건물을 따라 바뀝니다: 한국 아파트는 한국식 가정집, 일본 아파트는 일본식 가정집, 시골집은 일본식 옛 주택, 브라운스톤은 미국식 가정집, 테라스하우스는 유럽식 가정집, 라스베가스 호텔은 호텔 방. 그림은 `sprites/room/`의 종류별 파일이 그리고 `python3 sprites/room.py`가 `room-*.svg`와 `room.json`(건물별 테마 포함)을 만듭니다. 일하는 중이면 모니터가
   파랗게, 확인이 필요하면 빨갛게 켜집니다.
 - **돌보기**: 배부름·기운·기분이 시간에 따라 줄어듭니다. 밥 / 커피 / 간식, 옷 5벌(정장·후드티·카디건·티셔츠·잠옷),
   쓰다듬기, 재우기. 자는 동안 대화를 열거나 확인이 필요한 일이 생기면 깹니다.

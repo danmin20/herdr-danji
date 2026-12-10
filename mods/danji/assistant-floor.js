@@ -5,8 +5,8 @@
 // Drawn from what the assistant mod shares: its terminal's status, "assistant.pet" and
 // "assistant.unread". Clicks go to its commands: the bed, desk and table to assistant.bed / .desk /
 // .table, the secretary and the rest of the floor to assistant.chat (or assistant.start when it's off);
-// a right-click on the secretary to assistant.menu (Edit: the face editor; Room interior; Notes and
-// care), anywhere else on the floor to assistant.interior (the room's wall, floor, bed, desk, table). The floor's rect goes to
+// a right-click (on the secretary or anywhere on the floor) to assistant.menu (Edit: the face editor;
+// Notes and care). The office is furnished to suit the building (ctx.key: room.json's themes). The floor's rect goes to
 // "assistant.floor" so the chat opens beside it.
 import { div } from "gpui-kit";
 import { terminals, shared, setShared, run, settings } from "herdr";
@@ -42,13 +42,13 @@ export function officeFloor(ctx, now = Date.now()) {
   const roomCells = OFFICE_H + 2 * FRAME;
   const room = div().w(ctx.IW * u).h(roomCells * u).p(FRAME * u).bg(p.frame)
     .child(officeView({ u, live: Boolean(a), status, pet, unread, now, on,
-      room: shared("assistant.room") ?? {}, art: shared("assistant.roomArt") }));
+      building: ctx.key, art: shared("assistant.roomArt") }));
   const plateEl = plate(ctx, { id: "office-plate", text: officeLabel(Boolean(a), status, pet, unread, now), maxW: ctx.IW * u - 8 });
-  const tip = !a ? "The secretary is off · click to start" : "Click the secretary to chat · Click the bed, desk or table · Right-click: room interior";
+  const tip = !a ? "The secretary is off · click to start" : "Click the secretary to chat · Click the bed, desk or table · Right-click: menu";
   const floor = storey(ctx, { id: "floor-office", roomCells, room, plateEl, tip, onClick: chat, index: 0, lit: ctx.time === "night" });
   floor.el = floor.el
     .on_mouse_move((e) => remember(e.bounds))
     .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); remember(e.bounds); })
-    .on_mouse_down("right", (e, cx) => { cx.stop_propagation(); remember(e.bounds); run("assistant.interior"); });
+    .on_mouse_down("right", (e, cx) => { cx.stop_propagation(); remember(e.bounds); run("assistant.menu"); });
   return floor;
 }

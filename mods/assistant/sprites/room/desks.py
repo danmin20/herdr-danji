@@ -94,94 +94,113 @@ def wooden(c):
     c.rect(44, 34, 51, 34, WOOD_DARK)
 
 
-def gaming(c):
-    """A black gaming desk with a rainbow light strip, a thin black monitor, a glowing keyboard, a
-    little speaker, a PC tower with fans, a black and pink gaming chair and a dark rug."""
-    BLACK, TOP, EDGE, PINK = "#24262d", "#3a3d47", "#4b4f5c", "#ff7aa8"
-    RGB = ["#ff6b6b", "#ffb15c", "#ffe066", "#6be39a", "#5cc8ff", "#8f7bff", "#e07bff"]
-    c.rect(36, 37, 77, 39, "#3b3557")
-    c.rect(36, 37, 77, 37, "#5c5287"); c.rect(36, 39, 77, 39, "#5c5287")
-    # top, light strip, legs
-    c.rect(37, 28, 77, 28, TOP)
-    c.rect(37, 29, 77, 29, BLACK)
-    for i, x in enumerate(range(38, 77)):
-        c.dots([(x, 30)], RGB[(i // 3) % len(RGB)])
-    c.rect(38, 31, 40, 36, BLACK); c.rect(74, 31, 76, 36, BLACK)
-    c.rect(37, 36, 41, 36, EDGE); c.rect(73, 36, 77, 36, EDGE)
-    # PC tower with a glass side and fans
-    c.rect(63, 31, 71, 36, BLACK)
-    c.rect(64, 32, 70, 35, "#2e3140")
-    c.dots([(65, 33), (66, 34), (68, 33), (69, 34)], "#5cc8ff")
-    c.dots([(66, 33), (65, 34), (69, 33), (68, 34)], "#e07bff")
-    c.rect(64, 36, 70, 36, EDGE)
-    # monitor and keyboard
-    screen(c, "#1b1d22")
-    c.rect(61, 25, 72, 25, "#30333c")
-    c.dots([(66, 25)], PINK)
-    c.rect(66, 26, 67, 26, "#1b1d22")
-    c.rect(64, 27, 69, 27, "#1b1d22")
-    c.dots([(x, 27) for x in range(70, 74)], "#30333c")
-    c.dots([(71, 27), (73, 27)], "#6be39a")
-    # little speaker
-    c.rect(75, 22, 77, 27, BLACK)
-    c.dots([(76, 23)], EDGE)
-    c.rect(75, 25, 77, 26, EDGE); c.dots([(76, 25)], "#8f7bff")
-    # gaming chair
-    c.rect(43, 20, 52, 29, BLACK)
-    c.rect(44, 20, 44, 28, PINK); c.rect(51, 20, 51, 28, PINK)
-    c.rect(46, 22, 49, 26, "#33363f")
-    c.rect(42, 30, 53, 31, BLACK)
-    c.rect(42, 30, 53, 30, TOP)
-    c.rect(47, 32, 48, 34, "#5a5e6a")
-    c.rect(43, 35, 52, 35, BLACK)
-    c.dots([(43, 36), (47, 36), (48, 36), (52, 36)], "#14151a")
+def writing(c):
+    """An antique writing desk: mahogany with a gilt edge and turned legs, a little cabinet of
+    pigeonholes, a slim monitor framed in dark wood, a green banker's lamp, an inkwell and quill, a
+    blue upholstered chair with a gilt frame and a Persian rug."""
+    MAH, MAH_DARK, MAH_LIGHT, GILT = "#7a3b26", "#5a2a1b", "#9a5034", "#d4a94e"
+    # Persian rug
+    c.rect(36, 37, 77, 39, "#8e2f2c")
+    c.rect(36, 37, 77, 37, "#2f4a6e"); c.rect(36, 39, 77, 39, "#2f4a6e")
+    for x in range(38, 76, 4):
+        c.dots([(x, 38)], "#e3c27a"); c.dots([(x + 2, 38)], "#2f4a6e")
+    c.dots([(35, 37), (35, 39), (78, 37), (78, 39)], "#efe3cf")
+    # top with a gilt edge, apron with a drawer, turned legs
+    c.rect(37, 28, 77, 28, MAH_LIGHT)
+    c.rect(37, 29, 77, 29, GILT)
+    c.rect(38, 30, 76, 31, MAH)
+    c.rect(38, 31, 76, 31, MAH_DARK)
+    c.rect(54, 30, 60, 30, MAH_LIGHT); c.dots([(57, 30)], GILT)
+    for x in (39, 74):
+        c.rect(x, 32, x + 1, 36, MAH)
+        c.rect(x - 1, 33, x + 2, 33, MAH_LIGHT); c.rect(x - 1, 35, x + 2, 35, MAH_DARK)
+        c.dots([(x, 36), (x + 1, 36)], GILT)
+    # little cabinet of pigeonholes, an inkwell and quill
+    c.rect(37, 22, 44, 27, MAH)
+    c.rect(37, 22, 44, 22, MAH_LIGHT)
+    c.rect(38, 23, 40, 24, MAH_DARK); c.rect(42, 23, 43, 24, MAH_DARK)
+    c.rect(38, 26, 43, 26, MAH_DARK)
+    c.dots([(39, 24), (42, 23)], "#fbf7ee")
+    c.rect(56, 26, 57, 27, "#2b2d36"); c.dots([(56, 26)], "#4d5d6b")
+    c.dots([(58, 25), (59, 24), (59, 23), (60, 22)], "#fbf7ee")
+    # monitor in a dark wood frame on a brass foot
+    screen(c, "#4a2a1c")
+    c.rect(60, 25, 73, 25, MAH_DARK)
+    c.rect(66, 26, 67, 26, GILT)
+    c.rect(63, 27, 70, 27, GILT)
+    # banker's lamp: a green glass shade on a brass stem
+    c.rect(73, 27, 78, 27, GILT)
+    c.rect(75, 23, 75, 26, GILT)
+    c.rect(72, 21, 78, 21, "#2f7a52")
+    c.rect(73, 20, 77, 20, "#3f9a68")
+    c.rect(72, 22, 78, 22, "#24603f")
+    c.dots([(74, 20)], "#8fd3a8")
+    c.rect(73, 23, 77, 23, "#fff1c4")
+    # an upholstered chair: gilt frame, a blue oval back and seat
+    blob = {20: (45, 50), 21: (44, 51), 22: (43, 52), 23: (43, 52), 24: (43, 52), 25: (43, 52), 26: (44, 51),
+            27: (45, 50)}
+    for y, (a, b) in blob.items():
+        c.rect(a, y, b, y, GILT)
+    for y, (a, b) in blob.items():
+        if 21 <= y <= 26:
+            c.rect(a + 1, y, b - 1, y, "#9fb8d6")
+    c.dots([(46, 22), (48, 22), (47, 23)], "#bfd2e8")
+    c.rect(47, 28, 48, 29, GILT)
+    c.rect(42, 30, 53, 30, "#9fb8d6"); c.rect(42, 31, 53, 31, "#7f9cc0")
+    c.rect(42, 32, 53, 32, GILT)
+    c.rect(43, 33, 43, 36, GILT); c.rect(52, 33, 52, 36, GILT)
+    c.dots([(42, 34), (53, 34)], GILT)
 
 
-def pastel(c):
-    """A mint desk with a pink drawer cart, a pink monitor, a pencil cup and a little plant, a round pink
-    chair and a pink checked rug."""
-    MINT, MINT_DARK, MINT_LIGHT = "#a8dcc4", "#86c2a7", "#cdeee0"
-    PINK, PINK_DARK, PINK_LIGHT = "#f6bccb", "#e597ad", "#fbdbe3"
-    for y in range(37, 40):
-        for x in range(36, 78):
-            c.dots([(x, y)], PINK if (x // 2 + y) % 2 == 0 else "#fdf3f5")
-    # top with rounded corners, legs
-    c.rect(38, 28, 76, 28, MINT_LIGHT)
-    c.rect(37, 29, 77, 29, MINT)
-    c.rect(38, 30, 76, 30, MINT_DARK)
-    c.rect(39, 31, 39, 36, MINT_DARK); c.rect(75, 31, 75, 36, MINT_DARK)
-    c.dots([(38, 36), (40, 36), (74, 36), (76, 36)], MINT_DARK)
-    # drawer cart
-    c.rect(63, 31, 72, 36, PINK)
-    c.rect(63, 31, 72, 31, PINK_LIGHT)
-    c.rect(63, 33, 72, 33, PINK_DARK); c.rect(63, 35, 72, 35, PINK_DARK)
-    c.dots([(67, 32), (68, 32), (67, 34), (68, 34)], "#ffffff")
-    c.dots([(64, 36), (71, 36)], "#c9c2b5")
+def hotel(c):
+    """A hotel writing desk: glossy espresso wood with a shine, a black monitor, a gold lamp with a cream
+    drum shade, a notepad and pen, a tufted burgundy leather chair with gold studs."""
+    WOODD, WOODM, SHINE, GOLD = "#3a2219", "#54321f", "#8a5a3e", "#d4a94e"
+    # top, front panel with a drawer, legs
+    c.rect(37, 28, 77, 28, "#6a4231")
+    c.rect(37, 29, 77, 29, WOODD)
+    c.rect(38, 30, 76, 32, WOODM)
+    c.rect(38, 32, 76, 32, WOODD)
+    c.rect(41, 30, 50, 30, SHINE); c.rect(66, 31, 70, 31, SHINE)
+    c.rect(55, 31, 59, 31, GOLD)
+    c.rect(38, 33, 40, 37, WOODD); c.rect(74, 33, 76, 37, WOODD)
+    c.dots([(39, 33), (75, 33)], SHINE)
+    c.dots([(38, 38), (40, 38), (74, 38), (76, 38)], GOLD)
+    c.rect(38, 38, 40, 38, GOLD); c.rect(74, 38, 76, 38, GOLD)
+    # notepad and pen
+    c.rect(38, 27, 42, 27, "#fbf7ee"); c.dots([(43, 27)], GOLD)
     # monitor
-    screen(c, PINK)
-    c.rect(60, 25, 73, 25, PINK_DARK)
-    c.dots([(66, 25), (67, 25)], "#ffffff")
-    c.rect(66, 26, 67, 26, PINK_DARK)
-    c.rect(64, 27, 69, 27, PINK)
-    # pencil cup and plant
-    c.rect(74, 25, 75, 27, "#c9b8e8")
-    c.dots([(74, 24)], "#ffe066"); c.dots([(75, 23)], "#5cc8ff"); c.dots([(75, 24)], "#5cc8ff")
-    c.rect(76, 26, 77, 27, "#fdf3f5")
-    c.dots([(76, 25), (77, 24), (76, 23)], "#7cc08a")
-    c.dots([(77, 25)], "#5c9a5a")
-    # chair
-    c.rect(44, 22, 51, 27, PINK)
-    c.rect(43, 23, 52, 26, PINK)
-    c.rect(45, 23, 50, 26, PINK_LIGHT)
-    c.rect(42, 30, 53, 31, PINK)
-    c.rect(42, 31, 53, 31, PINK_DARK)
-    c.rect(47, 28, 48, 29, "#e8e2d6")
-    c.rect(43, 32, 43, 36, "#e8e2d6"); c.rect(52, 32, 52, 36, "#e8e2d6")
+    screen(c, "#16171b")
+    c.rect(61, 25, 72, 25, "#24262d")
+    c.rect(66, 26, 67, 26, "#24262d")
+    c.rect(63, 27, 70, 27, "#3a3d47")
+    # gold lamp with a cream drum shade
+    c.rect(73, 27, 78, 27, GOLD)
+    c.rect(75, 22, 76, 26, GOLD)
+    c.dots([(74, 24), (77, 24)], GOLD)
+    c.rect(73, 17, 78, 21, "#f4ead2")
+    c.rect(73, 17, 78, 17, "#fff6dc")
+    c.rect(73, 21, 78, 21, "#dccfae")
+    c.rect(74, 22, 77, 22, "#fff1c4")
+    # tufted leather chair
+    BURG, BURG_LIGHT, BURG_DARK = "#6e1a25", "#8e2a36", "#4d1019"
+    c.rect(44, 20, 51, 20, BURG)
+    c.rect(43, 21, 52, 28, BURG)
+    c.rect(44, 21, 51, 27, BURG_LIGHT)
+    for y in (22, 25):
+        c.dots([(45, y), (48, y), (50, y)], BURG_DARK)
+    c.dots([(43, 21), (43, 24), (43, 27), (52, 21), (52, 24), (52, 27)], GOLD)
+    c.rect(42, 29, 53, 31, BURG)
+    c.rect(42, 29, 53, 29, BURG_LIGHT)
+    c.dots([(42, 31), (45, 31), (48, 31), (51, 31), (53, 31)], GOLD)
+    c.rect(47, 32, 48, 34, "#24262d")
+    c.rect(43, 35, 52, 35, "#24262d")
+    c.dots([(43, 36), (47, 36), (48, 36), (52, 36)], GOLD)
 
 
 VARIANTS = {
     "office": ("Office desk", office, {}),
     "wooden": ("Wooden desk", wooden, {}),
-    "gaming": ("Gaming desk", gaming, {}),
-    "pastel": ("Pastel desk", pastel, {}),
+    "writing": ("Writing desk", writing, {}),
+    "hotel": ("Hotel desk", hotel, {}),
 }

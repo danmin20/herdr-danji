@@ -1,5 +1,6 @@
-// The secretary's office: the room's pieces, picked from the interior menu (shared "assistant.room":
-// { wall, floor, bed, desk, table }, each a key of sprites/room.json, drawn by sprites/room.py), with
+// The secretary's office: the room's pieces (a wall, floor, bed, desk and table, drawn by
+// sprites/room.py) furnished to suit the building it's in (room.json's themes: a Korean home in the
+// Korean apartment, a Japanese old house in the minka, a hotel room in the hotel, and so on), with
 // the secretary in it, drawn from its terminal's status and the pet (pet.js). Where it is follows what
 // it does: asleep in the bed, seen from the front (its sleep pose, secretary-<outfit>-sleep.svg, with
 // the head on the pillow and the bed's quilt over it, breathing slowly, the room dimmed); eating,
@@ -9,28 +10,21 @@
 // table and the secretary go to the handlers the caller passes in `on` (on.menu: a right-click on the
 // secretary). Used by the office block (props { room: true }) and, as a verbatim copy, by any other
 // mod that draws the office (a mod can't import another's files), so it imports nothing from herdr or
-// pet.js: the caller passes the choice and room.json (shared "assistant.roomArt"). The wall and floor
+// pet.js: the caller passes the building's key and room.json (shared "assistant.roomArt"). The wall and floor
 // run on to both sides of the picture, so it fills any width.
 import { div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 
 const ART = "mods/assistant/sprites";
 export const OFFICE_W = 116, OFFICE_H = 40; // the room, in art cells
-// room.json's first choice of each piece, for when it hasn't been read yet. A wall's and a floor's
-// bands [top row, rows, color] run on past both sides of the picture.
-const DEFAULT_ART = {
-  walls: [{ key: "sage", bands: [[0, 2, "#c8d6c4"], [2, 19, "#dce6da"], [21, 1, "#f6f4ec"], [22, 9, "#c9d7c5"], [31, 1, "#f6f4ec"], [32, 1, "#9c7d5e"]] }],
-  floors: [{ key: "oak", bands: [[33, 7, "#c49a6c"], [35, 1, "#b3895d"], [38, 1, "#b3895d"]] }],
-  beds: [{ key: "wood", sleeper: [6, 19], quilt: [5, 31, 30, 36], hit: [2, 17, 32, 23] }],
-  desks: [{ key: "office" }],
-  tables: [{ key: "dining", seat: [84, 17], food: [105, 22], front: [80, 30, 114, 38], hit: [79, 20, 37, 20] }],
-};
+// What a room without its art (room.json not read yet) shows: a plain wall and floor.
+const BARE = [[0, 33, "#e6e0d4"], [33, 7, "#c49a6c"]];
 // Where each piece's picture goes: [x, y, w, h] in art cells (room.py's boxes).
 const BOX = { wall: [0, 0, 116, 33], floor: [0, 33, 116, 7], bed: [0, 16, 36, 24], desk: [34, 16, 46, 24], table: [78, 0, 38, 40] };
-// The chosen piece of a kind: room[kind]'s entry in art, else the first.
+// The theme's piece of a kind: its entry in art, else the kind's first (null with no art).
 function piece(art, room, kind) {
-  const list = (art && art[`${kind}s`]) || DEFAULT_ART[`${kind}s`];
-  return list.find((e) => e.key === room?.[kind]) ?? list[0];
+  const list = art?.[`${kind}s`] ?? [];
+  return list.find((e) => e.key === room?.[kind]) ?? list[0] ?? null;
 }
 const TEXT = { working: "Working", idle: "Idle", done: "Idle", blocked: "Needs you" };
 
@@ -63,16 +57,19 @@ export function officeLabel(live, status, pet, unread, now = Date.now()) {
 
 // u: screen px per art cell. live: the session runs. status: its terminal's. pet: pet() or the shared
 // snapshot. unread: { count, warn }. now: the time (the clock shows it; the caller draws again as each
-// minute turns). room: the choice (shared "assistant.room"); art: room.json (shared "assistant.roomArt").
+// minute turns). building: the building's key (Danji's; its theme furnishes the room); art: room.json
+// (shared "assistant.roomArt").
 // on: click handlers, each optional: { bed, desk, table, person, menu (right-click on the secretary) }. The furniture takes
 // clicks only while the secretary is on (off, the caller's own click starts it). Every hit area stops
 // its click, so the caller's own click (the chat) gets the rest of the office.
-export function officeView({ u, live, status, pet, unread, now = Date.now(), room = {}, art = null, on = {} }) {
+export function officeView({ u, live, status, pet, unread, now = Date.now(), building = "kapt", art = null, on = {} }) {
   const { asleep, eating, working } = doing(status, pet, now);
+  const room = art?.themes?.[building] ?? art?.themes?.kapt ?? {};
   const wall = piece(art, room, "wall"), floor = piece(art, room, "floor"), bed = piece(art, room, "bed");
   const desk = piece(art, room, "desk"), table = piece(art, room, "table");
-  const SPOT = { desk: DESK, table: table.seat, bed: bed.sleeper };
-  const bands = [...wall.bands, ...floor.bands];
+  const ready = Boolean(wall && floor && bed && desk && table);
+  const SPOT = { desk: DESK, table: ready ? table.seat : [84, 17], bed: ready ? bed.sleeper : [6, 19] };
+  const bands = ready ? [...wall.bands, ...floor.bands] : BARE;
   const patted = (pet.patted ?? 0) > now;
   const pose = eating ? "eat" : status === "blocked" ? "blocked" : working ? "working" : "idle";
   const [px, py] = asleep ? SPOT.bed : eating ? SPOT.table : SPOT.desk;
@@ -123,28 +120,28 @@ export function officeView({ u, live, status, pet, unread, now = Date.now(), roo
   const pic = (name, [x, y, w, h]) => at(x, y).child(image(`${ART}/${name}.svg`).w(w * u).h(h * u));
   const cut = ([x0, y0, x1, y1]) => [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
   const scene = div().relative().flex_none().w(OFFICE_W * u).h(OFFICE_H * u)
-    .child(pic(`room-wall-${wall.key}`, BOX.wall)).child(pic(`room-floor-${floor.key}`, BOX.floor))
-    .child(pic(`room-bed-${bed.key}`, BOX.bed)).child(pic(`room-desk-${desk.key}`, BOX.desk))
-    .child(pic(`room-table-${table.key}`, BOX.table))
+    .when(ready, (el) => el.child(pic(`room-wall-${wall.key}`, BOX.wall)).child(pic(`room-floor-${floor.key}`, BOX.floor))
+      .child(pic(`room-bed-${bed.key}`, BOX.bed)).child(pic(`room-desk-${desk.key}`, BOX.desk))
+      .child(pic(`room-table-${table.key}`, BOX.table)))
     .children([...hand(minute / 60, 4, "#3a3f47"), ...hand(hour / 12, 2, "#2b2d36")])
     .when(Boolean(screen), (el) => el.child(at(SCREEN[0], SCREEN[1]).w(SCREEN[2] * u).h(SCREEN[3] * u).bg(screen)
       .loop("opacity", { from: 0.7, to: 1, period: status === "blocked" ? 1400 : 900, easing: "ease-in-out" })))
-    .child(at(...table.food).id("office-food").map(settle(Boolean(eating), 300))
+    .child(at(...(ready ? table.food : [105, 22])).id("office-food").map(settle(Boolean(eating), 300))
       .child(image(`${ART}/food-${eating ?? "rice"}.svg`).w(8 * u).h(8 * u)))
     .child(at(...SPOT.bed).id("office-sleeper").map(settle(asleep, 400))
       .child(div().when(asleep, (el) => el.loop("top", { from: 0, to: 0.5 * u, period: 2800, easing: "ease-in-out" }))
         .child(image(`${ART}/secretary-${pet.outfit ?? "suit"}-sleep.svg`).w(24 * u).h(18 * u))))
-    .child(pic(`room-quilt-${bed.key}`, cut(bed.quilt)))
-    .when(live && Boolean(on.bed), (el) => el.child(hit("office-hit-bed", bed.hit, on.bed, asleep ? "Bed: wake up" : "Bed: go to sleep")))
+    .when(ready, (el) => el.child(pic(`room-quilt-${bed.key}`, cut(bed.quilt))))
+    .when(live && ready && Boolean(on.bed), (el) => el.child(hit("office-hit-bed", bed.hit, on.bed, asleep ? "Bed: wake up" : "Bed: go to sleep")))
     .when(live && Boolean(on.desk), (el) => el.child(hit("office-hit-desk", HIT.desk, on.desk, "Desk: work a while")))
-    .when(live && Boolean(on.table), (el) => el.child(hit("office-hit-table", table.hit, on.table, "Table: eat something")))
+    .when(live && ready && Boolean(on.table), (el) => el.child(hit("office-hit-table", table.hit, on.table, "Table: eat something")))
     .child(person)
-    .child(pic(`room-tablefront-${table.key}`, cut(table.front)))
+    .when(ready, (el) => el.child(pic(`room-tablefront-${table.key}`, cut(table.front))))
     .child(dim("office-dim"))
     .child(full().id("office-night").map(settle(asleep, 400))
       .when(asleep, (el) => el.child(rise(27, 15, zed("z", 4.5 * u), 1800)).child(rise(30, 10, zed("Z", 5.5 * u), 2300))));
 
-  return div().relative().w_full().h(OFFICE_H * u).bg(wall.bands[0][2]).overflow_hidden()
+  return div().relative().w_full().h(OFFICE_H * u).bg(bands[0][2]).overflow_hidden()
     .children(bands.map(([y, h, color]) => div().absolute().left(0).top(y * u).w_full().h(h * u).bg(color)))
     .child(dim("office-dim-sides"))
     .child(h_flex().absolute().left(0).top(0).size_full().justify_center().child(scene));

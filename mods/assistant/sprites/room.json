@@ -1,186 +1,253 @@
 {
  "walls": [
   {
-   "key": "sage",
-   "title": "Sage",
+   "key": "korean",
+   "title": "Korean apartment",
    "bands": [
     [
      0,
-     2,
-     "#c8d6c4"
-    ],
-    [
-     2,
-     19,
-     "#dce6da"
-    ],
-    [
-     21,
      1,
-     "#f6f4ec"
+     "#ddd4c4"
     ],
     [
-     22,
-     9,
-     "#c9d7c5"
+     1,
+     1,
+     "#faf7f1"
+    ],
+    [
+     2,
+     29,
+     "#efe8dc"
     ],
     [
      31,
      1,
-     "#f6f4ec"
+     "#f7f3ec"
     ],
     [
      32,
      1,
-     "#9c7d5e"
+     "#c4b296"
     ]
    ]
   },
   {
-   "key": "brick",
-   "title": "Brick",
+   "key": "japanese",
+   "title": "Japanese apartment",
+   "bands": [
+    [
+     0,
+     1,
+     "#c4a476"
+    ],
+    [
+     1,
+     1,
+     "#e0c49a"
+    ],
+    [
+     2,
+     29,
+     "#f7f5f0"
+    ],
+    [
+     31,
+     1,
+     "#e0c49a"
+    ],
+    [
+     32,
+     1,
+     "#b8966a"
+    ]
+   ]
+  },
+  {
+   "key": "shoji",
+   "title": "Shoji room",
    "bands": [
     [
      0,
      2,
-     "#dcc6ae"
+     "#3f2c20"
     ],
     [
      2,
-     19,
-     "#efe1cf"
+     1,
+     "#5d4130"
+    ],
+    [
+     3,
+     18,
+     "#d8c49f"
     ],
     [
      21,
      1,
-     "#8a5a3a"
+     "#5d4130"
+    ],
+    [
+     22,
+     9,
+     "#d0bb93"
+    ],
+    [
+     31,
+     1,
+     "#5d4130"
+    ],
+    [
+     32,
+     1,
+     "#3f2c20"
+    ]
+   ]
+  },
+  {
+   "key": "american",
+   "title": "American home",
+   "bands": [
+    [
+     0,
+     1,
+     "#ffffff"
+    ],
+    [
+     1,
+     1,
+     "#d9ccb2"
+    ],
+    [
+     2,
+     18,
+     "#f0e5cc"
+    ],
+    [
+     20,
+     1,
+     "#ffffff"
+    ],
+    [
+     21,
+     1,
+     "#d6cfc1"
+    ],
+    [
+     22,
+     9,
+     "#f8f5ee"
+    ],
+    [
+     31,
+     1,
+     "#ffffff"
+    ],
+    [
+     32,
+     1,
+     "#c8bfae"
+    ]
+   ]
+  },
+  {
+   "key": "european",
+   "title": "European salon",
+   "bands": [
+    [
+     0,
+     1,
+     "#f2f5f1"
+    ],
+    [
+     1,
+     1,
+     "#dde8e4"
+    ],
+    [
+     2,
+     1,
+     "#aec4be"
+    ],
+    [
+     3,
+     17,
+     "#cfe0dc"
+    ],
+    [
+     20,
+     1,
+     "#f2f5f1"
+    ],
+    [
+     21,
+     1,
+     "#b3c8c2"
+    ],
+    [
+     22,
+     9,
+     "#c3d6d1"
+    ],
+    [
+     31,
+     1,
+     "#f2f5f1"
+    ],
+    [
+     32,
+     1,
+     "#9fb6b0"
+    ]
+   ]
+  },
+  {
+   "key": "hotel",
+   "title": "Hotel suite",
+   "bands": [
+    [
+     0,
+     2,
+     "#3a0d14"
+    ],
+    [
+     2,
+     1,
+     "#d4a94e"
+    ],
+    [
+     3,
+     1,
+     "#5c1621"
+    ],
+    [
+     4,
+     17,
+     "#7a1f2b"
+    ],
+    [
+     21,
+     1,
+     "#d4a94e"
     ],
     [
      22,
      1,
-     "#c56d52"
+     "#a87d2e"
     ],
     [
      23,
-     1,
-     "#b05d45"
-    ],
-    [
-     24,
-     1,
-     "#e6d2bd"
-    ],
-    [
-     25,
-     1,
-     "#c56d52"
-    ],
-    [
-     26,
-     1,
-     "#b05d45"
-    ],
-    [
-     27,
-     1,
-     "#e6d2bd"
-    ],
-    [
-     28,
-     1,
-     "#c56d52"
-    ],
-    [
-     29,
-     1,
-     "#b05d45"
-    ],
-    [
-     30,
-     1,
-     "#e6d2bd"
+     8,
+     "#641a26"
     ],
     [
      31,
      1,
-     "#7a5238"
+     "#3a1d14"
     ],
     [
      32,
      1,
-     "#5e3f2b"
-    ]
-   ]
-  },
-  {
-   "key": "hanok",
-   "title": "Hanok",
-   "bands": [
-    [
-     0,
-     2,
-     "#6f4a30"
-    ],
-    [
-     2,
-     19,
-     "#f1e4c8"
-    ],
-    [
-     21,
-     1,
-     "#a06a43"
-    ],
-    [
-     22,
-     9,
-     "#e2cfa9"
-    ],
-    [
-     31,
-     1,
-     "#8a5a3a"
-    ],
-    [
-     32,
-     1,
-     "#6f4a30"
-    ]
-   ]
-  },
-  {
-   "key": "night",
-   "title": "Night sky",
-   "bands": [
-    [
-     0,
-     2,
-     "#263159"
-    ],
-    [
-     2,
-     19,
-     "#33416e"
-    ],
-    [
-     21,
-     1,
-     "#e6d7a8"
-    ],
-    [
-     22,
-     9,
-     "#2a365e"
-    ],
-    [
-     31,
-     1,
-     "#e6d7a8"
-    ],
-    [
-     32,
-     1,
-     "#1d2647"
+     "#24110c"
     ]
    ]
   }
@@ -270,18 +337,55 @@
    ]
   },
   {
-   "key": "tile",
-   "title": "Tile",
+   "key": "ondol",
+   "title": "Ondol jangpan",
    "bands": [
     [
      33,
      7,
-     "#ece6da"
+     "#dfac62"
+    ],
+    [
+     33,
+     1,
+     "#c99550"
     ],
     [
      36,
      1,
-     "#d3cabb"
+     "#c08a45"
+    ]
+   ]
+  },
+  {
+   "key": "parquet",
+   "title": "Parquet",
+   "bands": [
+    [
+     33,
+     1,
+     "#a8743f"
+    ],
+    [
+     34,
+     6,
+     "#c08b57"
+    ]
+   ]
+  },
+  {
+   "key": "carpet",
+   "title": "Hotel carpet",
+   "bands": [
+    [
+     33,
+     1,
+     "#54121b"
+    ],
+    [
+     34,
+     6,
+     "#6e1a25"
     ]
    ]
   }
@@ -305,26 +409,6 @@
     17,
     32,
     23
-   ]
-  },
-  {
-   "key": "canopy",
-   "title": "Canopy bed",
-   "sleeper": [
-    6,
-    19
-   ],
-   "quilt": [
-    5,
-    31,
-    30,
-    36
-   ],
-   "hit": [
-    1,
-    16,
-    34,
-    24
    ]
   },
   {
@@ -366,6 +450,26 @@
     32,
     23
    ]
+  },
+  {
+   "key": "hotel",
+   "title": "Hotel bed",
+   "sleeper": [
+    6,
+    19
+   ],
+   "quilt": [
+    3,
+    31,
+    32,
+    37
+   ],
+   "hit": [
+    2,
+    16,
+    33,
+    24
+   ]
   }
  ],
  "desks": [
@@ -378,12 +482,12 @@
    "title": "Wooden desk"
   },
   {
-   "key": "gaming",
-   "title": "Gaming desk"
+   "key": "writing",
+   "title": "Writing desk"
   },
   {
-   "key": "pastel",
-   "title": "Pastel desk"
+   "key": "hotel",
+   "title": "Hotel desk"
   }
  ],
  "tables": [
@@ -506,6 +610,80 @@
     35,
     19
    ]
+  },
+  {
+   "key": "roomservice",
+   "title": "Room service",
+   "seat": [
+    84,
+    17
+   ],
+   "food": [
+    102,
+    22
+   ],
+   "front": [
+    80,
+    30,
+    114,
+    39
+   ],
+   "hit": [
+    79,
+    20,
+    36,
+    20
+   ]
   }
- ]
+ ],
+ "themes": {
+  "kapt": {
+   "title": "Korean home",
+   "wall": "korean",
+   "floor": "ondol",
+   "bed": "wood",
+   "desk": "office",
+   "table": "dining"
+  },
+  "apartment": {
+   "title": "Japanese home",
+   "wall": "japanese",
+   "floor": "oak",
+   "bed": "wood",
+   "desk": "wooden",
+   "table": "cafe"
+  },
+  "minka": {
+   "title": "Japanese old house",
+   "wall": "shoji",
+   "floor": "tatami",
+   "bed": "futon",
+   "desk": "wooden",
+   "table": "kotatsu"
+  },
+  "brownstone": {
+   "title": "American home",
+   "wall": "american",
+   "floor": "walnut",
+   "bed": "iron",
+   "desk": "wooden",
+   "table": "rustic"
+  },
+  "terrace": {
+   "title": "European home",
+   "wall": "european",
+   "floor": "parquet",
+   "bed": "iron",
+   "desk": "writing",
+   "table": "marble"
+  },
+  "hotel": {
+   "title": "Hotel",
+   "wall": "hotel",
+   "floor": "carpet",
+   "bed": "hotel",
+   "desk": "hotel",
+   "table": "roomservice"
+  }
+ }
 }

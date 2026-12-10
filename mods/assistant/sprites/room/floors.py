@@ -47,26 +47,62 @@ TATAMI_BANDS = [[33, 1, "#d3c690"], [34, 1, "#c7ba80"], [35, 1, "#d3c690"], [36,
                 [37, 1, "#d3c690"], [38, 1, "#c7ba80"], [39, 1, "#d3c690"]]
 
 
-def tile(c):
-    """Cream terrazzo tiles with grout lines and colorful chips."""
-    bands(c, TILE_BANDS)
-    for x in range(9, 113, 14):
-        c.rect(x, 33, x, 35, "#d3cabb")
-    for x in range(16, 113, 14):
-        c.rect(x, 37, x, 39, "#d3cabb")
-    CHIPS = ["#e0a08c", "#8fb8a8", "#d7b871", "#9aa6c4"]
-    for i, x in enumerate(range(3, 113, 5)):
-        y = (33, 37, 34, 39, 35, 38)[i % 6]
-        c.dots([(x, y)], CHIPS[i % 4])
-        if i % 3 == 0:
-            c.dots([(x + 1, y)], CHIPS[i % 4])
+def ondol(c):
+    """Glossy yellow-brown jangpan over the ondol: long printed planks, staggered joints and a shine."""
+    bands(c, ONDOL_BANDS)
+    for x, y0, y1 in ((20, 33, 35), (58, 33, 35), (94, 33, 35), (8, 37, 39), (40, 37, 39), (76, 37, 39),
+                      (108, 37, 39)):
+        c.rect(x, y0, x, y1, "#c08a45")
+    for x0, y, n in ((4, 34, 6), (30, 34, 9), (66, 34, 7), (100, 34, 5), (16, 38, 8), (48, 38, 10), (84, 38, 7)):
+        c.rect(x0, y, x0 + n, y, "#efcb8a")
+    for x0, y, n in ((26, 35, 4), (70, 35, 5), (54, 39, 3), (90, 39, 4)):
+        c.rect(x0, y, x0 + n, y, "#d29b52")
 
 
-TILE_BANDS = [[33, 7, "#ece6da"], [36, 1, "#d3cabb"]]
+ONDOL_BANDS = [[33, 7, "#dfac62"], [33, 1, "#c99550"], [36, 1, "#c08a45"]]
+
+
+def parquet(c):
+    """Honey oak parquet laid in a herringbone: short slats meeting in zigzags, a soft sheen."""
+    bands(c, PARQUET_BANDS)
+    A, B, SEAM = "#c99460", "#b9824f", "#9c6a3c"
+    for y in range(33, 40):
+        for x in range(1, 115):
+            k = (x // 4) % 2
+            u = (x + y) % 4 if k == 0 else (x - y) % 4
+            col = A if k == 0 else B
+            if u == 0:
+                col = SEAM
+            c.dots([(x, y)], col)
+    c.rect(1, 33, 114, 33, "#a8743f")
+
+
+PARQUET_BANDS = [[33, 1, "#a8743f"], [34, 6, "#c08b57"]]
+
+
+def carpet(c):
+    """A casino-style hotel carpet: deep red with gold and burgundy medallions in a repeat."""
+    bands(c, CARPET_BANDS)
+    GOLD, GOLD_D, DARK = "#c99a3e", "#8f6a2a", "#4d1019"
+    for cx in range(6, 112, 10):
+        cy = 36
+        c.dots([(cx, cy - 2), (cx - 2, cy), (cx + 2, cy), (cx, cy + 2)], GOLD)
+        c.dots([(cx - 1, cy - 1), (cx + 1, cy - 1), (cx - 1, cy + 1), (cx + 1, cy + 1)], GOLD_D)
+        c.dots([(cx, cy)], "#e0b85e")
+        for dx in (5,):
+            if cx + dx < 114:
+                c.dots([(cx + dx, 34), (cx + dx, 38), (cx + dx - 1, 36), (cx + dx + 1, 36)], DARK)
+                c.dots([(cx + dx, 36)], GOLD_D)
+    c.rect(1, 33, 114, 33, "#54121b")
+
+
+CARPET_BANDS = [[33, 1, "#54121b"], [34, 6, "#6e1a25"]]
 
 VARIANTS = {
     "oak": ("Oak", oak, OAK_BANDS),
     "walnut": ("Walnut", walnut, WALNUT_BANDS),
     "tatami": ("Tatami", tatami, TATAMI_BANDS),
-    "tile": ("Tile", tile, TILE_BANDS),
+    "ondol": ("Ondol jangpan", ondol, ONDOL_BANDS),
+    "parquet": ("Parquet", parquet, PARQUET_BANDS),
+    "carpet": ("Hotel carpet", carpet, CARPET_BANDS),
 }

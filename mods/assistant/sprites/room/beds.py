@@ -31,52 +31,6 @@ def wood(c):
 
 
 
-def canopy(c):
-    """A white canopy bed: posts holding a pink valance strung with fairy lights, tied-back drapes, a
-    white headboard with a pink panel, and a lavender quilt with little hearts."""
-    FRAME, FRAME_SHADE, PINK, PINK_DARK = "#f7f3ec", "#ddd5c7", "#f4bccb", "#e59cb2"
-    QUILT, QUILT_SHADE, QUILT_DOT = "#c9b8e8", "#b29fd6", "#f7f3ec"
-    # posts and top rail
-    c.rect(3, 16, 32, 16, FRAME)
-    c.rect(3, 16, 4, 37, FRAME); c.rect(31, 16, 32, 37, FRAME)
-    c.rect(4, 17, 4, 37, FRAME_SHADE); c.rect(32, 17, 32, 37, FRAME_SHADE)
-    # valance with scallops
-    c.rect(5, 17, 30, 18, PINK)
-    c.rect(5, 18, 30, 18, PINK_DARK)
-    c.dots([(x, 19) for x in range(6, 30, 3)] + [(x + 1, 19) for x in range(6, 30, 3)], PINK)
-    # drapes tied back at the posts
-    for x in (5, 29):
-        o = 1 if x == 5 else 0
-        c.rect(x, 19, x + 1, 31, PINK)
-        c.rect(x + o, 19, x + o, 21, PINK)
-        c.dots([(x + (0 if x == 5 else 1), 23)], PINK_DARK)
-        c.rect(x, 24, x + 1, 24, "#d77a96")
-        c.rect(x, 31, x + 1, 31, PINK_DARK)
-    c.dots([(7, 19), (7, 20), (28, 19), (28, 20)], PINK)
-    # fairy lights swagged under the valance
-    lights = ["#ffe58a", "#9fd8c8", "#ff9fb6", "#a9c8f2"]
-    for i, x in enumerate(range(9, 28, 3)):
-        c.dots([(x, 20 + (i % 2))], lights[i % 4])
-    # headboard
-    c.rect(9, 22, 26, 22, FRAME)
-    c.rect(7, 23, 28, 32, FRAME)
-    c.rect(9, 24, 26, 26, PINK)
-    c.dots([(17, 24), (18, 24)], "#fbe2ea")
-    # pillow, sheet, quilt
-    c.rect(8, 27, 27, 27, "#ffffff")
-    c.rect(7, 28, 28, 29, "#ffffff")
-    c.rect(7, 29, 28, 29, "#e8e2f0")
-    c.rect(5, 30, 30, 30, "#f4f1e6")
-    c.rect(5, 31, 30, 31, "#fbf7ee")
-    c.rect(5, 32, 30, 32, "#e9e2d2")
-    c.rect(5, 33, 30, 36, QUILT)
-    c.rect(5, 36, 30, 36, QUILT_SHADE)
-    for x, y in ((8, 34), (14, 35), (20, 34), (26, 35)):
-        c.dots([(x, y), (x + 1, y)], QUILT_DOT)
-    c.rect(3, 37, 32, 37, FRAME_SHADE)
-    c.dots([(4, 38), (31, 38)], "#bfb6a6")
-
-
 def futon(c):
     """A futon (yo) laid on the floor: a thick white mattress, a mint buckwheat pillow, a coral quilt with white
     flowers over a folded sheet, and a paper floor lamp glowing beside it."""
@@ -149,9 +103,46 @@ def iron(c):
     c.dots([(5, 39), (30, 39)], IRON)
 
 
+def hotel(c):
+    """A big hotel bed: a tall cream tufted headboard in a gold frame, two plump pillows, a crisp white
+    duvet with a burgundy and gold runner across the foot."""
+    GOLD, GOLD_DARK, TUFT, TUFT_SHADE, BUTTON = "#d4a94e", "#a87d2e", "#efe4cf", "#dccfb4", "#b9a47c"
+    RUNNER, RUNNER_DARK = "#8e2234", "#6a1626"
+    # headboard
+    c.rect(3, 16, 32, 30, GOLD)
+    c.rect(3, 16, 32, 16, "#f2d488")
+    c.rect(4, 17, 31, 30, TUFT)
+    for y in (19, 23):
+        for x in range(6, 31, 4):
+            c.dots([(x, y), (x + 2, y + 2)], BUTTON)
+            c.dots([(x + 1, y + 1), (x - 1, y + 1)], TUFT_SHADE)
+    c.rect(4, 26, 31, 26, TUFT_SHADE)
+    # two pillows
+    for x0 in (6, 18):
+        c.rect(x0 + 1, 26, x0 + 10, 26, "#ffffff")
+        c.rect(x0, 27, x0 + 11, 29, "#ffffff")
+        c.rect(x0, 29, x0 + 11, 29, "#dcd6cc")
+        c.dots([(x0, 27), (x0 + 11, 27), (x0, 29), (x0 + 11, 29)], "#e6e1d8")
+        c.rect(x0 + 1, 25, x0 + 10, 25, "#e6e1d8")
+    # duvet, runner
+    c.rect(3, 30, 32, 30, "#f6f4ef")
+    c.rect(3, 31, 32, 32, "#ffffff")
+    c.rect(3, 32, 32, 32, "#ece8e0")
+    c.rect(3, 33, 32, 36, "#ffffff")
+    c.rect(3, 33, 32, 33, GOLD)
+    c.rect(3, 34, 32, 35, RUNNER)
+    c.rect(3, 35, 32, 35, RUNNER_DARK)
+    for x in range(5, 32, 4):
+        c.dots([(x, 34)], "#b23a4c")
+    c.rect(3, 36, 32, 36, GOLD)
+    c.rect(3, 37, 32, 37, "#e6e2da")
+    c.rect(2, 38, 33, 38, "#3a2219")
+    c.dots([(3, 39), (32, 39)], GOLD_DARK)
+
+
 VARIANTS = {
     "wood": ("Wooden bed", wood, {"sleeper": [6, 19], "quilt": [5, 31, 30, 36], "hit": [2, 17, 32, 23]}),
-    "canopy": ("Canopy bed", canopy, {"sleeper": [6, 19], "quilt": [5, 31, 30, 36], "hit": [1, 16, 34, 24]}),
     "futon": ("Futon", futon, {"sleeper": [8, 22], "quilt": [5, 34, 33, 38], "hit": [0, 26, 36, 14]}),
     "iron": ("Iron bed", iron, {"sleeper": [6, 19], "quilt": [5, 31, 30, 36], "hit": [2, 17, 32, 23]}),
+    "hotel": ("Hotel bed", hotel, {"sleeper": [6, 19], "quilt": [3, 31, 32, 37], "hit": [2, 16, 33, 24]}),
 }

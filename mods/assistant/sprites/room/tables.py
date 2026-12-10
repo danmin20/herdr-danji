@@ -203,6 +203,48 @@ def marble(c):
     c.dots([(83, 24), (85, 23), (83, 22), (85, 25)], "#9cbfa6")
 
 
+def roomservice(c):
+    """A room service trolley: a white cloth to the floor over a trolley on gold wheels, a silver cloche,
+    a red rose in a bud vase; a gold chandelier hangs over it."""
+    GOLD, GOLD_DARK, GLOW = "#d4a94e", "#a87d2e", "#fff4c2"
+    # chandelier: a rod, gold arms, candle bulbs, crystal drops
+    c.rect(109, 0, 109, 8, GOLD)
+    c.rect(107, 9, 111, 9, GOLD)
+    c.rect(103, 12, 115, 12, GOLD); c.rect(104, 13, 114, 13, GOLD_DARK)
+    c.rect(109, 10, 109, 14, GOLD)
+    c.dots([(104, 11), (114, 11), (106, 10), (112, 10)], GOLD)
+    for x in (104, 109, 114):
+        c.rect(x, 9 if x != 109 else 7, x, 10 if x != 109 else 8, "#fbf7ee")
+        c.dots([(x, 8 if x != 109 else 6)], GLOW)
+    c.dots([(105, 14), (109, 15), (113, 14), (107, 14), (111, 14)], "#e8f4fb")
+    c.dots([(109, 16)], "#bfe3f5")
+    # trolley: cloth top and skirt, gold wheels
+    CLOTH, SHADE, FOLD = "#fdfbf6", "#e4dccb", "#efe9dc"
+    c.rect(81, 30, 113, 30, CLOTH)
+    c.rect(80, 31, 114, 31, "#f6f1e6")
+    c.rect(81, 32, 113, 36, CLOTH)
+    for x in range(84, 112, 5):
+        c.rect(x, 32, x, 36, FOLD)
+    c.rect(81, 32, 113, 32, SHADE)
+    c.rect(81, 36, 113, 36, SHADE)
+    c.rect(83, 37, 111, 37, GOLD_DARK)
+    for x in (84, 110):
+        c.rect(x - 1, 38, x + 1, 38, GOLD); c.dots([(x, 39)], "#3a3d47")
+    # silver cloche on a plate
+    c.rect(80, 29, 90, 29, "#dfe7f1")
+    blob = {23: (84, 86), 24: (82, 88), 25: (81, 89), 26: (81, 89), 27: (81, 89), 28: (81, 89)}
+    for y, (a, b) in blob.items():
+        c.rect(a, y, b, y, "#c3cad3")
+    c.rect(82, 25, 84, 25, "#eef2f6"); c.dots([(82, 26)], "#eef2f6")
+    c.rect(81, 28, 89, 28, "#9aa3b5")
+    c.dots([(85, 22)], "#9aa3b5")
+    # a rose in a bud vase
+    c.rect(113, 27, 113, 29, "#cfe8f5")
+    c.dots([(113, 26), (113, 25), (112, 25)], GREEN_DARK)
+    c.dots([(113, 23), (112, 24), (113, 24)], "#c8453b")
+    c.dots([(114, 24)], "#e5484d")
+
+
 VARIANTS = {
     "dining": ("Dining table", dining, {"seat": [84, 17], "food": [105, 22], "front": [80, 30, 114, 38],
                                         "hit": [79, 20, 37, 20]}),
@@ -214,4 +256,6 @@ VARIANTS = {
                                         "hit": [79, 20, 37, 19]}),
     "marble": ("Marble table", marble, {"seat": [84, 17], "food": [104, 22], "front": [81, 30, 113, 38],
                                         "hit": [80, 20, 35, 19]}),
+    "roomservice": ("Room service", roomservice, {"seat": [84, 17], "food": [102, 22], "front": [80, 30, 114, 39],
+                                                  "hit": [79, 20, 36, 20]}),
 }

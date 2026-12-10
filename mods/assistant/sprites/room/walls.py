@@ -1,66 +1,11 @@
 """The office's walls: the wall from the ceiling down to the skirting (rows 0-32), with what hangs on
-it: the window over the bed (about x 2-33, y 2-20), something over the desk (about x 38-58, y 6-17),
-and something over the table (about x 79-93, y 4-15). Keep x 60-74 by y 2-16 clear: room.py draws
-the clock there on every wall (office.js draws its hands). Each wall also gives `bands`: its plain
-rows, [first row, rows, color], which office.js runs on past both sides of the picture."""
+it: the window over the bed (about x 2-33, y 2-20), something over the desk (about x 38-58, y 4-17),
+and something over the table (about x 79-100, y 4-17; the table's own light hangs at about x 104-114).
+Keep x 60-74 by y 2-16 clear: room.py draws the clock there on every wall (office.js draws its
+hands). Each wall also gives `bands`: its plain rows, [first row, rows, color], which office.js runs
+on past both sides of the picture, so a wall's pattern stays off its edge columns (x 0 and 115)."""
 import math
-from .base import WOOD, WOOD_DARK, WOOD_LIGHT, GREEN, GREEN_DARK, POT, POT_RIM
-
-
-def sage(c):
-    """A two-tone sage wall with a white chair rail; a curtained window with a plant on the sill, a
-    bookshelf, a landscape painting."""
-    for y, h, color in SAGE_BANDS:
-        c.rect(0, y, 115, y + h - 1, color)
-    # window over the bed: rod, curtains with tie-backs, frame, sky with clouds, a sill with a plant
-    c.rect(3, 3, 32, 3, "#8d959d")
-    c.dots([(2, 3), (33, 3)], "#5f6e84")
-    c.rect(7, 5, 28, 15, "#f6f4ec")
-    c.rect(8, 6, 27, 14, "#d9ecf5")
-    c.rect(8, 6, 27, 8, "#bfe3f5")
-    c.dots([(11, 8), (12, 8), (13, 8), (10, 9), (11, 9), (12, 9), (13, 9), (14, 9), (21, 11), (22, 11), (20, 12),
-            (21, 12), (22, 12), (23, 12)], "#ffffff")
-    c.rect(17, 6, 18, 14, "#f6f4ec")
-    c.rect(8, 10, 27, 10, "#f6f4ec")
-    c.rect(6, 16, 29, 16, "#f6f4ec")
-    c.rect(7, 17, 28, 17, "#d9d6cc")
-    c.rect(4, 4, 6, 19, "#fbf7ee")
-    c.rect(29, 4, 31, 19, "#fbf7ee")
-    for x in (5, 30):
-        c.rect(x, 5, x, 19, "#e7dfcf")
-    c.rect(4, 13, 6, 13, "#d9839a"); c.rect(29, 13, 31, 13, "#d9839a")
-    c.rect(22, 13, 25, 13, POT_RIM)
-    c.rect(22, 14, 25, 15, POT)
-    c.dots([(23, 9), (21, 10), (23, 10), (25, 10), (22, 11), (23, 11), (24, 11), (26, 11), (21, 12), (23, 12),
-            (24, 12), (25, 12)], GREEN)
-    c.dots([(22, 10), (24, 10), (22, 12), (26, 12)], GREEN_DARK)
-    # a bookshelf over the desk: books, a trailing plant
-    c.rect(40, 14, 57, 14, WOOD_LIGHT)
-    c.rect(40, 15, 57, 15, WOOD_DARK)
-    c.dots([(42, 16), (55, 16)], WOOD_DARK)
-    for x, w, top, col in ((41, 2, 9, "#5b7fc7"), (43, 1, 10, "#c8453b"), (44, 2, 8, "#e3b75a"), (46, 1, 10, "#5c9a5a"),
-                           (47, 2, 9, "#8a6fb0"), (49, 1, 11, "#c8453b")):
-        c.rect(x, top, x + w - 1, 13, col)
-        if w > 1:
-            c.rect(x, top, x + w - 1, top, "#fbf7ee")
-    c.rect(52, 12, 55, 12, POT_RIM)
-    c.rect(52, 13, 55, 13, POT)
-    c.dots([(53, 9), (52, 10), (54, 10), (55, 10), (51, 11), (53, 11), (54, 11), (56, 11), (56, 14), (56, 15), (56, 16),
-            (51, 14), (51, 15)], GREEN)
-    c.dots([(53, 10), (55, 11), (56, 17)], GREEN_DARK)
-    # a landscape painting over the table
-    c.rect(81, 6, 91, 13, WOOD_DARK)
-    c.rect(82, 7, 90, 12, "#bfe3f5")
-    c.rect(82, 10, 90, 12, "#7fb26a")
-    c.dots([(84, 9), (85, 9), (86, 9), (85, 8)], "#7fb26a")
-    c.dots([(82, 12), (83, 12), (88, 11), (89, 11), (90, 11), (89, 10)], GREEN)
-    c.dots([(88, 8)], "#f2c84b")
-
-
-# ceiling shade 0-1, wall 2-20, chair rail 21, lower wall 22-30, baseboard 31, skirting 32
-SAGE_BANDS = [[0, 2, "#c8d6c4"], [2, 19, "#dce6da"], [21, 1, "#f6f4ec"], [22, 9, "#c9d7c5"], [31, 1, "#f6f4ec"],
-              [32, 1, "#9c7d5e"]]
-
+from .base import WOOD_DARK, WOOD_LIGHT, GREEN, GREEN_DARK
 
 
 def bands(c, rows):
@@ -74,196 +19,459 @@ def blob(c, rows, color):
         c.rect(x0, y, x1, y, color)
 
 
-def lights(c, pins, y0, sag, wire, colors):
-    """A string of fairy lights hung from pins (x at row y0), sagging between them; a bulb every 4 cells."""
-    n = 0
-    for a, b in zip(pins, pins[1:]):
-        for x in range(a, b + 1):
-            t = (x - a) / (b - a)
-            y = y0 + round(sag * 4 * t * (1 - t))
-            c.dots([(x, y)], wire)
-            if (x - pins[0]) % 4 == 2:
-                c.dots([(x, y + 1)], colors[n % len(colors)])
-                n += 1
-    c.dots([(x, y0) for x in pins], "#9aa3b5")
+def clear_of_clock(x, y):
+    return not (59 <= x <= 75 and 1 <= y <= 17)
 
 
-BRICK, BRICK_DARK, MORTAR, IRON = "#c56d52", "#b05d45", "#e6d2bd", "#3b3f47"
+def frame(c, x0, y0, x1, y1, color, shade=None):
+    """A one-cell outline, its bottom and right side in shade (if given)."""
+    c.rect(x0, y0, x1, y0, color); c.rect(x0, y0, x0, y1, color)
+    c.rect(x0, y1, x1, y1, shade or color); c.rect(x1, y0, x1, y1, shade or color)
 
 
-def brick(c):
-    """Warm plaster over a brick wainscot; an arched iron-framed window with plants on the sill, a
-    hanging pothos, a cork board over the desk and a pink neon heart over the table."""
-    bands(c, BRICK_BANDS)
-    # brick joints, staggered, and a few odd bricks (never at the picture's edges)
-    for y0, off in ((22, 3), (25, 7), (28, 3)):
-        for x in range(off, 113, 8):
-            c.rect(x, y0, x, y0 + 1, MORTAR)
-        for x in range(off + 17, 105, 27):
-            c.rect(x + 1, y0, x + 7, y0, "#cf7a5c"); c.rect(x + 1, y0 + 1, x + 7, y0 + 1, "#bd6a4f")
-    # arched window: iron frame, sky and rooftops, mullions; a wooden sill with a snake plant and a fern
-    for y in range(3, 19):
-        for x in range(6, 30):
-            dx, dy = (x - 17.5) / 12.2, (y - 9.5) / 6.8
-            if y >= 9 or dx * dx + dy * dy <= 1:
-                c.g[y][x] = IRON
-    for y in range(4, 18):
-        for x in range(7, 29):
-            dx, dy = (x - 17.5) / 11.2, (y - 9.5) / 5.8
-            if y >= 9 or dx * dx + dy * dy <= 1:
-                c.g[y][x] = "#cfe6ef" if y < 12 else "#bcdbe8"
-    c.rect(8, 15, 11, 17, "#9fb9c6"); c.rect(9, 14, 10, 14, "#9fb9c6")
-    c.rect(19, 14, 24, 17, "#9fb9c6"); c.rect(21, 12, 22, 13, "#9fb9c6")
-    c.rect(26, 16, 28, 17, "#9fb9c6")
-    c.dots([(20, 15), (23, 15), (20, 16)], "#f3e2a0")
-    c.dots([(12, 7), (13, 7), (11, 8), (12, 8), (13, 8), (14, 8)], "#ffffff")
-    for x in (13, 22):
-        c.rect(x, 4, x, 17, IRON)
-    c.rect(7, 9, 28, 9, IRON); c.rect(7, 13, 28, 13, IRON)
-    c.rect(4, 19, 31, 19, WOOD_LIGHT); c.rect(5, 20, 30, 20, WOOD_DARK)
-    c.rect(8, 16, 11, 16, POT_RIM); c.rect(8, 17, 11, 18, POT)
-    c.dots([(9, 11), (9, 12), (9, 13), (9, 14), (9, 15), (10, 12), (10, 13), (10, 14), (10, 15), (8, 13), (8, 14),
-            (8, 15), (11, 14), (11, 15)], GREEN)
-    c.dots([(9, 13), (10, 15), (8, 15)], GREEN_DARK)
-    c.rect(24, 16, 27, 16, "#e8e0d0"); c.rect(24, 17, 27, 18, "#d6ccb8")
-    c.dots([(25, 13), (24, 14), (26, 14), (23, 15), (25, 15), (27, 15), (28, 15), (22, 16), (28, 17)], GREEN)
-    c.dots([(25, 14), (26, 15), (24, 15)], GREEN_DARK)
-    # a pothos hanging from the ceiling between the window and the desk
-    c.dots([(34, 2), (34, 3), (34, 4), (33, 5), (35, 5)], "#b9a385")
-    c.rect(32, 6, 36, 6, POT_RIM); c.rect(32, 7, 36, 8, POT); c.rect(33, 9, 35, 9, POT_RIM)
-    c.dots([(31, 6), (32, 5), (34, 5), (36, 5), (37, 6), (31, 7), (31, 8), (37, 7), (37, 9), (31, 10), (37, 10),
-            (31, 12), (37, 12), (37, 13), (31, 13)], GREEN)
-    c.dots([(33, 5), (35, 5), (31, 9), (37, 11), (31, 11), (37, 14)], GREEN_DARK)
-    # a cork board over the desk: a polaroid, notes, pins
-    c.rect(40, 6, 57, 15, WOOD)
-    c.rect(41, 7, 56, 14, "#d3a56f")
-    c.dots([(43, 13), (47, 8), (52, 13), (55, 9), (49, 12), (45, 9)], "#c0925c")
-    c.rect(42, 8, 46, 13, "#fbf7ee"); c.rect(43, 9, 45, 11, "#9fd0e6"); c.rect(43, 11, 45, 11, "#7fb26a")
-    c.dots([(44, 9)], "#f2c84b")
-    c.rect(48, 9, 51, 12, "#f6e27a"); c.rect(49, 10, 50, 10, "#c9b04f"); c.rect(49, 11, 50, 11, "#c9b04f")
-    c.rect(53, 8, 55, 10, "#f2a7b8"); c.rect(53, 11, 55, 13, "#9fc3e6")
-    c.dots([(44, 7), (49, 8), (54, 7), (54, 11)], "#c8453b")
-    # a pink neon heart over the table, with its glow
-    HEART = ["..XX...XX..", ".X..X.X..X.", "X....X....X", "X.........X", ".X.......X.", "..X.....X..",
-             "...X...X...", "....X.X....", ".....X....."]
-    cells = [(82 + i, 5 + j) for j, row in enumerate(HEART) for i, ch in enumerate(row) if ch == "X"]
-    c.dots([(x + dx, y + dy) for x, y in cells for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))], "#f6c6c6")
-    c.dots(cells, "#ff5f9e")
-    c.dots([(83, 5), (88, 7), (82, 7), (91, 5)], "#ffd0e4")
+def drape(c, x0, x1, y0, y1, color, fold, tie=None, tie_y=None):
+    """A curtain x0..x1 by y0..y1 with a fold line every other column (and a tie-back)."""
+    c.rect(x0, y0, x1, y1, color)
+    for x in range(x0 + 1, x1 + 1, 2):
+        c.rect(x, y0, x, y1, fold)
+    if tie:
+        c.rect(x0, tie_y, x1, tie_y, tie)
 
 
-# ceiling 0-1, plaster 2-20, rail 21, brick 22-30 (mortar rows 24, 27, 30), baseboard 31, skirting 32
-BRICK_BANDS = [[0, 2, "#dcc6ae"], [2, 19, "#efe1cf"], [21, 1, WOOD_DARK], [22, 1, BRICK], [23, 1, BRICK_DARK],
-               [24, 1, MORTAR], [25, 1, BRICK], [26, 1, BRICK_DARK], [27, 1, MORTAR], [28, 1, BRICK],
-               [29, 1, BRICK_DARK], [30, 1, MORTAR], [31, 1, "#7a5238"], [32, 1, "#5e3f2b"]]
+# --- kapt: a modern Korean apartment -----------------------------------------------------------------
+
+ALU, ALU_DARK, ALU_LIGHT = "#b7bec6", "#8f979f", "#dfe3e7"
 
 
-HANJI, LATTICE = "#fbf1d9", "#8a5a3a"
-
-
-def hanok(c):
-    """A hanok room: warm beige walls between dark beams and posts; a sliding hanji window with a wooden
-    lattice, a calligraphy scroll over the desk and a moon jar on a shelf over the table."""
-    bands(c, HANOK_BANDS)
-    for x in (36, 98):
-        c.rect(x, 2, x + 1, 31, "#8a5a3a"); c.rect(x, 2, x, 31, "#a06a43")
-    # the window: two sliding panels of hanji in a lattice, glowing warm at the bottom
-    c.rect(4, 2, 31, 19, "#6f4a30")
-    c.rect(5, 3, 30, 18, HANJI)
-    c.rect(5, 15, 30, 18, "#f8e6c0")
-    for x in (8, 12, 22, 26):
-        c.rect(x, 3, x, 18, LATTICE)
-    for y in (6, 9, 12, 15):
-        c.rect(5, y, 30, y, LATTICE)
-    c.rect(16, 3, 19, 18, "#6f4a30"); c.rect(17, 3, 18, 18, "#8a5a3a")
-    c.rect(3, 20, 32, 20, "#6f4a30")
-    # a calligraphy scroll on a hook, its silk mount and rods
-    c.dots([(48, 2)], "#3b2a1e")
-    c.dots([(47, 3), (49, 3), (46, 4), (50, 4)], "#6f4a30")
-    c.rect(44, 5, 52, 5, "#6f4a30")
-    c.rect(45, 6, 51, 15, "#8fa695")
-    c.rect(46, 7, 50, 14, "#f8f3e6")
-    INK = "#2b2d36"
-    c.dots([(48, 8), (47, 9), (48, 9), (49, 9), (48, 10), (47, 11), (49, 11), (48, 12), (47, 12), (48, 13)], INK)
-    c.dots([(50, 13)], "#c8453b")
-    c.rect(43, 16, 53, 16, "#6f4a30"); c.dots([(43, 16), (53, 16)], "#3b2a1e")
-    # a moon jar and a celadon cup on a little shelf
-    c.rect(80, 14, 95, 14, WOOD_LIGHT); c.rect(80, 15, 95, 15, WOOD_DARK)
-    c.dots([(82, 16), (93, 16)], WOOD_DARK)
-    blob(c, {4: (85, 89), 5: (84, 90), 6: (83, 91), 7: (82, 92), 8: (82, 92), 9: (82, 92), 10: (82, 92),
-             11: (82, 92), 12: (83, 91), 13: (84, 90)}, "#cbbd9c")
-    blob(c, {5: (85, 89), 6: (84, 90), 7: (83, 91), 8: (83, 91), 9: (83, 91), 10: (83, 91), 11: (83, 91),
-             12: (84, 90)}, "#f7f2e6")
-    blob(c, {8: (90, 91), 9: (90, 91), 10: (90, 91), 11: (89, 90), 12: (88, 89)}, "#e6dcc7")
-    c.dots([(84, 8), (84, 9), (85, 7)], "#ffffff")
-    c.rect(85, 4, 89, 4, "#e6dcc7")
-    c.rect(93, 12, 95, 12, "#7fae97"); c.rect(93, 13, 95, 13, "#9cc5b0")
-
-
-# beam 0-1, hanji wall 2-20, rail 21, lower wall 22-30, baseboard 31, skirting 32
-HANOK_BANDS = [[0, 2, "#6f4a30"], [2, 19, "#f1e4c8"], [21, 1, WOOD], [22, 9, "#e2cfa9"], [31, 1, WOOD_DARK],
-               [32, 1, "#6f4a30"]]
-
-
-NAVY, STAR, CREAM = "#33416e", "#f3e3a1", "#e6d7a8"
-
-
-def night(c):
-    """Navy wallpaper with little stars; a round window with the moon, fairy lights, framed photos over
-    the desk and polaroids clipped to a string over the table."""
-    bands(c, NIGHT_BANDS)
-    for y in range(3, 20):
+def korean(c):
+    """A modern Korean apartment: pale beige wallpaper with a faint print, a wide aluminium sliding
+    balcony window with sheer curtains (apartment blocks outside), a wall-mounted air conditioner and a
+    calendar over the desk, a framed family photo over the table."""
+    bands(c, KOREAN_BANDS)
+    for y in range(3, 30):
         for x in range(2, 114):
-            if 59 <= x <= 75 and y <= 17:
-                continue
-            if (x + 4 * (y // 6)) % 12 == 0 and y % 6 == 4:
-                c.dots([(x, y)], STAR)
-            elif (x + 8 * (y // 6)) % 24 == 6 and y % 6 == 1:
-                c.dots([(x, y), (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)], "#4a5a8f")
-                c.dots([(x, y)], "#c9d2f0")
-    # a round window: a cream frame, night sky, the moon, a cloud, stars
-    for y in range(3, 23):
-        for x in range(8, 30):
-            d = math.hypot(x - 18.5, y - 12.5)
-            if d <= 9.3:
-                c.g[y][x] = CREAM if d > 7.9 else ("#1b2147" if y < 11 else "#232c5c")
-            if 7.9 < d <= 9.3 and x > 18.5 and y > 12.5:
-                c.g[y][x] = "#c9b98f"
-    for y in range(6, 14):
-        for x in range(17, 26):
-            if math.hypot(x - 21, y - 9.5) <= 3.2 and math.hypot(x - 19.4, y - 8.6) > 2.6:
-                c.g[y][x] = "#f6e7a8"
-    c.dots([(13, 8), (15, 15), (24, 16), (12, 13), (26, 12)], "#ffffff")
-    c.dots([(14, 17), (15, 17), (16, 17), (13, 18), (14, 18), (15, 18), (16, 18), (17, 18)], "#3a4780")
-    c.rect(9, 22, 28, 22, "#c9b98f")
-    # fairy lights along the top of the wall
-    BULBS = ["#ffd36b", "#ff8fa3", "#8fd3ff", "#b5f08a"]
-    lights(c, [2, 20, 38, 57], 1, 2.4, "#5b6894", BULBS)
-    lights(c, [77, 96, 113], 1, 2.0, "#5b6894", BULBS)
-    # framed photos over the desk
-    c.rect(40, 7, 47, 15, "#d9b45a"); c.rect(41, 8, 46, 14, "#f7c9b0"); c.rect(41, 12, 46, 14, "#e79aa6")
-    c.dots([(45, 9), (44, 10), (45, 10)], "#fff2c4")
-    c.rect(50, 6, 56, 12, CREAM); c.rect(51, 7, 55, 11, "#bfe3f5"); c.rect(51, 10, 55, 11, "#7fb26a")
-    c.dots([(52, 9), (54, 9), (52, 8), (54, 8), (53, 9)], "#f2a7b8")
-    c.rect(51, 13, 55, 16, "#d9b45a"); c.rect(52, 14, 54, 15, "#fbf7ee"); c.dots([(53, 14)], "#d9839a")
-    # polaroids on a string with tiny clips
-    for x in range(79, 96):
-        c.dots([(x, 5 + (1 if 83 <= x <= 91 else 0))], CREAM)
-    for x0, sky, ground in ((80, "#bfe3f5", "#7fb26a"), (85, "#f7c9b0", "#e79aa6"), (90, "#c9b4e8", "#8a6fb0")):
-        y0 = 7 if x0 == 85 else 6
-        c.rect(x0, y0, x0 + 4, y0 + 6, "#fbf7ee")
-        c.rect(x0 + 1, y0 + 1, x0 + 3, y0 + 3, sky); c.rect(x0 + 1, y0 + 3, x0 + 3, y0 + 3, ground)
-        c.rect(x0 + 2, y0 - 1, x0 + 2, y0, "#d9839a")
+            if y % 5 == 4 and (x + 4 * ((y // 5) % 2)) % 8 == 2 and clear_of_clock(x, y):
+                c.dots([(x, y)], "#e3d9c8")
+    # the balcony window: aluminium frame, two sliding panes, sky and apartment blocks outside
+    c.rect(2, 3, 33, 20, ALU)
+    c.rect(2, 20, 33, 20, ALU_DARK)
+    c.rect(4, 5, 31, 18, "#d3e9f5")
+    c.rect(4, 5, 31, 8, "#c2e1f2")
+    for x0, x1, top in ((5, 10, 9), (12, 15, 12), (21, 27, 8), (28, 31, 13)):
+        c.rect(x0, top, x1, 18, "#eef0ee")
+        c.rect(x0, top, x1, top, "#c9ced3")
+        for wy in range(top + 2, 18, 2):
+            for wx in range(x0 + 1, x1, 2):
+                c.dots([(wx, wy)], "#b3c3d1")
+    c.dots([(7, 6), (8, 6), (9, 6), (6, 7), (7, 7), (8, 7), (9, 7), (10, 7), (24, 6), (25, 6), (23, 7), (24, 7),
+            (25, 7), (26, 7)], "#ffffff")
+    c.rect(4, 17, 31, 18, "#a9cf9a"); c.dots([(6, 16), (7, 16), (14, 16), (18, 16), (19, 16), (29, 16)], "#a9cf9a")
+    c.rect(17, 4, 18, 19, ALU); c.rect(18, 4, 18, 19, ALU_DARK)
+    c.rect(3, 4, 32, 4, ALU_LIGHT)
+    c.dots([(16, 11), (16, 12), (19, 11), (19, 12)], "#6f777f")
+    # sheer curtains on a ceiling track, drawn aside
+    c.rect(1, 2, 34, 2, "#d5d9dd")
+    drape(c, 2, 7, 3, 21, "#f8f6f1", "#e9e5dc")
+    drape(c, 28, 33, 3, 21, "#f8f6f1", "#e9e5dc")
+    c.dots([(8, 4), (8, 5), (27, 4), (27, 5)], "#eef2f3")
+    # a wall-mounted air conditioner with its little display
+    c.rect(38, 4, 57, 9, "#fbfbf8")
+    c.rect(38, 4, 57, 4, "#ffffff")
+    c.rect(38, 4, 38, 9, "#e4e4df"); c.rect(57, 4, 57, 9, "#d6d6d0")
+    c.rect(39, 8, 56, 8, "#d6d8dc")
+    c.rect(39, 9, 56, 9, "#aeb3b9")
+    for x in range(40, 56, 2):
+        c.dots([(x, 8)], "#c3c7cc")
+    c.rect(51, 6, 54, 6, "#bfe0f0"); c.dots([(52, 6)], "#4fa3d9")
+    c.dots([(41, 6)], "#9fd39a")
+    # a month calendar under it
+    c.dots([(46, 11)], "#7a7f88")
+    c.rect(42, 12, 50, 18, "#ffffff")
+    c.rect(42, 12, 50, 13, "#e46a5e")
+    c.dots([(44, 12), (48, 12)], "#ffffff")
+    for y in (15, 17):
+        for x in range(43, 50, 2):
+            c.dots([(x, y)], "#b9bdc6")
+    c.dots([(47, 17)], "#e46a5e")
+    c.rect(42, 18, 50, 18, "#e6e6e2")
+    # a family photo in a light wooden frame
+    c.rect(80, 5, 97, 16, "#c9a27a")
+    c.rect(80, 16, 97, 16, "#a88259"); c.rect(97, 5, 97, 16, "#a88259")
+    c.rect(81, 6, 96, 15, "#fbf7ee")
+    c.rect(82, 7, 95, 14, "#cfe6f2")
+    c.rect(82, 12, 95, 14, "#bfdcae")
+    SKIN, HAIR = "#f6d2b4", "#3a2f2b"
+    for x, top, shirt in ((84, 8, "#5b7fc7"), (88, 9, "#f2a7b8"), (91, 10, "#f2c84b"), (93, 8, "#7fae97")):
+        tall = 14 - top
+        c.rect(x, top, x + 1, top, HAIR)
+        c.rect(x, top + 1, x + 1, top + 2, SKIN)
+        c.rect(x, top + 3, x + 1, 14, shirt)
+        if tall > 5:
+            c.dots([(x - 1, top + 4)], shirt)
+    c.dots([(89, 9)], HAIR)
 
 
-# ceiling 0-1, wallpaper 2-20, rail 21, lower wall 22-30, baseboard 31, skirting 32
-NIGHT_BANDS = [[0, 2, "#263159"], [2, 19, NAVY], [21, 1, CREAM], [22, 9, "#2a365e"], [31, 1, CREAM],
-               [32, 1, "#1d2647"]]
+# moulding 0-1, wallpaper 2-30, baseboard 31-32
+KOREAN_BANDS = [[0, 1, "#ddd4c4"], [1, 1, "#faf7f1"], [2, 29, "#efe8dc"], [31, 1, "#f7f3ec"], [32, 1, "#c4b296"]]
 
-# key -> (title, draw, bands). The first is the default.
+
+# --- apartment: a modern Japanese apartment -----------------------------------------------------------
+
+TRIM, TRIM_DARK = "#e0c49a", "#c4a476"
+
+
+def japanese(c):
+    """A modern Japanese apartment: white walls with light wood trim, a sliding glass window onto a little
+    balcony rail (a teru teru bozu hanging in it), linen curtains, a wooden shelf with a daruma and a
+    maneki-neko, a wall calendar with Mt Fuji."""
+    bands(c, JAPANESE_BANDS)
+    # the window: wood casing, a silver sash, sky, the balcony rail
+    c.rect(3, 3, 32, 20, TRIM)
+    c.rect(3, 20, 32, 20, TRIM_DARK)
+    c.rect(5, 4, 30, 18, "#a9adb2")
+    c.rect(6, 5, 29, 17, "#cfe8f6")
+    c.rect(6, 5, 29, 8, "#bfe1f4")
+    c.dots([(9, 7), (10, 7), (11, 7), (10, 6), (22, 9), (23, 9), (24, 9), (23, 8), (25, 9)], "#ffffff")
+    c.rect(6, 15, 29, 17, "#d9dde2")
+    c.rect(6, 12, 29, 12, "#7c838c"); c.rect(6, 13, 29, 13, "#9aa1aa")
+    for x in range(8, 29, 3):
+        c.rect(x, 14, x, 17, "#9aa1aa")
+    c.rect(17, 5, 18, 17, "#a9adb2"); c.rect(18, 5, 18, 17, "#8d9197")
+    c.rect(5, 18, 30, 18, "#8d9197")
+    c.dots([(16, 10), (19, 10)], "#6f747a")
+    # a teru teru bozu hanging from the frame
+    c.rect(12, 5, 12, 6, "#9aa1aa")
+    c.rect(11, 7, 13, 8, "#ffffff"); c.dots([(11, 7), (13, 7)], "#e8eef2")
+    c.dots([(11, 8), (13, 8)], "#2b2d36")
+    c.rect(10, 9, 14, 10, "#ffffff"); c.dots([(10, 10), (14, 10)], "#e3e8ec")
+    c.rect(11, 9, 13, 9, "#f2a7b8")
+    # linen curtains on a wooden rod
+    c.rect(2, 2, 33, 2, TRIM_DARK)
+    c.dots([(1, 2), (34, 2)], "#a8875c")
+    drape(c, 2, 6, 3, 21, "#e9dfcc", "#d8cbb3", "#b9a582", 15)
+    drape(c, 29, 33, 3, 21, "#e9dfcc", "#d8cbb3", "#b9a582", 15)
+    # a wooden shelf with a daruma, a maneki-neko and a little plant
+    c.rect(39, 15, 57, 15, TRIM)
+    c.rect(39, 16, 57, 16, TRIM_DARK)
+    c.dots([(41, 17), (55, 17)], TRIM_DARK)
+    blob(c, {9: (42, 44), 10: (41, 45), 11: (40, 46), 12: (40, 46), 13: (40, 46), 14: (41, 45)}, "#d9483b")
+    c.rect(42, 10, 44, 12, "#fbefe0")
+    c.dots([(42, 11), (44, 11)], "#2b2d36")
+    c.rect(41, 13, 45, 13, "#e3b75a")
+    c.dots([(45, 10), (46, 11)], "#ee7a6c")
+    # maneki-neko: white, a raised paw, red collar and a gold bell
+    CAT = "#fffdf8"
+    c.dots([(48, 8), (52, 8)], CAT)
+    c.rect(48, 9, 52, 11, CAT)
+    c.dots([(49, 10), (51, 10)], "#2b2d36"); c.dots([(50, 11)], "#f2a7b8")
+    c.rect(48, 12, 52, 12, "#d9483b"); c.dots([(50, 13)], "#e3b75a")
+    c.rect(48, 13, 52, 14, CAT)
+    c.rect(53, 9, 53, 12, CAT); c.dots([(53, 9)], "#f2a7b8")
+    c.dots([(48, 14), (52, 14)], "#ece6da")
+    c.rect(55, 13, 56, 14, "#c0703a")
+    c.dots([(55, 12), (56, 11), (55, 10), (57, 12)], GREEN)
+    c.dots([(56, 12)], GREEN_DARK)
+    # a wall calendar: Mt Fuji over the dates
+    c.dots([(87, 4)], "#7a7f88")
+    c.rect(82, 5, 92, 17, "#ffffff")
+    c.rect(82, 5, 92, 5, "#c9ced6")
+    c.rect(83, 6, 91, 11, "#bfe1f4")
+    blob(c, {8: (86, 88), 9: (85, 89), 10: (84, 90), 11: (83, 91)}, "#5b7fc7")
+    c.rect(87, 7, 87, 7, "#ffffff"); blob(c, {8: (86, 88), 9: (86, 86)}, "#ffffff"); c.dots([(88, 9)], "#ffffff")
+    c.dots([(90, 7)], "#e5484d")
+    for y in (13, 15):
+        for x in range(83, 92, 2):
+            c.dots([(x, y)], "#b9bdc6")
+    c.dots([(83, 13), (83, 15)], "#e5484d")
+    c.dots([(91, 13), (91, 15)], "#5b7fc7")
+    c.rect(82, 17, 92, 17, "#e6e6e2")
+
+
+# trim 0-1, white wall 2-30, baseboard 31-32
+JAPANESE_BANDS = [[0, 1, TRIM_DARK], [1, 1, TRIM], [2, 29, "#f7f5f0"], [31, 1, TRIM], [32, 1, "#b8966a"]]
+
+
+# --- minka: an old Japanese house ---------------------------------------------------------------------
+
+BEAM, BEAM_LIGHT, PLASTER, PAPER = "#3f2c20", "#5d4130", "#d8c49f", "#f7f0dc"
+
+
+def shoji(c):
+    """An old Japanese house: dark posts and beams, earthen walls, a shoji window with a fine lattice, a
+    shelf with kokeshi dolls, and a tokonoma alcove with a hanging scroll and an ikebana."""
+    bands(c, SHOJI_BANDS)
+    for y in range(4, 30):
+        for x in range(2, 114):
+            if (x * 7 + y * 13) % 23 == 0 and clear_of_clock(x, y):
+                c.dots([(x, y)], "#cdb791")
+    for x in (35, 102):
+        c.rect(x, 2, x + 1, 31, BEAM); c.rect(x, 2, x, 31, BEAM_LIGHT)
+    # the shoji: a dark frame, two panels of paper in a fine lattice
+    c.rect(3, 3, 32, 20, BEAM)
+    c.rect(4, 4, 31, 19, PAPER)
+    c.rect(4, 16, 31, 19, "#f6e5bf")
+    for x in (7, 10, 13, 22, 25, 28):
+        c.rect(x, 4, x, 19, "#b08a62")
+    for y in (6, 8, 10, 12, 14, 16, 18):
+        c.rect(4, y, 31, y, "#b08a62")
+    c.rect(16, 4, 19, 19, BEAM); c.rect(17, 4, 18, 19, BEAM_LIGHT)
+    c.rect(2, 20, 33, 20, BEAM)
+    c.rect(2, 21, 33, 21, BEAM_LIGHT)
+    # a little shelf with two kokeshi and a tea bowl
+    c.rect(40, 15, 56, 15, WOOD_LIGHT); c.rect(40, 16, 56, 16, WOOD_DARK)
+    c.dots([(42, 17), (54, 17)], WOOD_DARK)
+    for x0, top, robe in ((42, 8, "#d9483b"), (46, 10, "#5b7fc7")):
+        c.rect(x0, top, x0 + 2, top, "#2b2d36")
+        c.rect(x0, top + 1, x0 + 2, top + 2, "#fbefe0"); c.dots([(x0 - 1, top + 1)], "#2b2d36")
+        c.dots([(x0 + 3, top + 1)], "#2b2d36")
+        c.rect(x0, top + 3, x0 + 2, 14, "#f2e2c2")
+        c.rect(x0, top + 4, x0 + 2, 14, robe)
+        c.dots([(x0 + 1, top + 5), (x0, top + 7)], "#f2c84b")
+    c.rect(50, 13, 54, 14, "#6f8f7a"); c.rect(51, 14, 53, 14, "#557a5f"); c.rect(50, 13, 54, 13, "#9cbfa6")
+    # the tokonoma: a recess under a lintel, a hanging scroll and an ikebana on the lacquered floorboard
+    c.rect(79, 3, 101, 28, "#c9b48c")
+    c.rect(79, 3, 101, 4, BEAM); c.rect(79, 5, 101, 5, BEAM_LIGHT)
+    c.rect(78, 3, 78, 29, BEAM_LIGHT)
+    c.rect(80, 6, 81, 26, "#bba57d")
+    c.rect(78, 27, 101, 28, "#2a1f1a"); c.rect(79, 27, 101, 27, "#4a3a30")
+    c.rect(78, 29, 101, 29, BEAM)
+    c.dots([(88, 6)], "#2b2d36")
+    c.rect(85, 7, 91, 7, BEAM)
+    c.rect(85, 8, 91, 21, "#41557a")
+    c.rect(86, 9, 90, 20, "#f4ecd8")
+    c.rect(86, 13, 90, 13, "#efe3c8")
+    c.dots([(89, 10)], "#e5484d")
+    blob(c, {16: (88, 88), 17: (87, 89), 18: (86, 90)}, "#9a958d")
+    c.dots([(87, 18), (89, 17)], "#6f6a63")
+    c.rect(84, 22, 92, 22, BEAM)
+    c.dots([(84, 22), (92, 22)], "#2b2d36")
+    # ikebana: low plum sprigs in a shallow dark basin (kept low: the seated secretary covers it)
+    c.rect(92, 25, 99, 26, "#2f3a44"); c.rect(92, 25, 99, 25, "#4d5d6b"); c.rect(93, 26, 98, 26, "#26303a")
+    c.dots([(95, 24), (95, 23), (94, 22), (93, 21), (96, 23), (97, 22), (98, 21), (96, 24)], "#5a3f2d")
+    c.dots([(93, 20), (92, 21), (94, 21), (97, 21), (98, 20), (99, 21), (95, 22)], "#f4a7b9")
+    c.dots([(93, 21), (98, 21)], "#e5484d")
+    c.dots([(93, 24), (94, 24), (98, 24), (99, 24)], GREEN)
+
+
+# beam 0-1, lintel 2, earthen wall 3-30 (rail 21), skirting 31-32
+SHOJI_BANDS = [[0, 2, BEAM], [2, 1, BEAM_LIGHT], [3, 18, PLASTER], [21, 1, BEAM_LIGHT], [22, 9, "#d0bb93"],
+               [31, 1, BEAM_LIGHT], [32, 1, BEAM]]
+
+
+# --- brownstone: an American home ---------------------------------------------------------------------
+
+def american(c):
+    """An American home: cream wallpaper with little flowers over white wainscoting, a double-hung window
+    with green shutters and a gingham valance, framed family photos over the desk, a pennant and a
+    round frame over the table."""
+    bands(c, AMERICAN_BANDS)
+    for y in range(3, 19):
+        for x in range(3, 113):
+            if y % 5 == 4 and (x + 5 * ((y // 5) % 2)) % 10 == 3 and clear_of_clock(x, y):
+                c.dots([(x, y)], "#d98a7a")
+                c.dots([(x - 1, y + 1), (x + 1, y + 1)], "#a9bd92")
+    for x0 in range(3, 108, 14):
+        frame(c, x0, 23, x0 + 10, 29, "#ffffff", "#e2dccf")
+    # the double-hung window: white frame, sky and a tree, two sashes
+    c.rect(7, 3, 28, 19, "#ffffff")
+    c.rect(8, 5, 27, 17, "#cfe8f6")
+    c.rect(8, 5, 27, 8, "#bfe1f4")
+    blob(c, {9: (20, 24), 10: (19, 26), 11: (18, 27), 12: (18, 27), 13: (19, 27), 14: (20, 26)}, "#7fb26a")
+    c.dots([(21, 10), (23, 11), (20, 12), (25, 12), (22, 13)], "#5c9a5a")
+    c.rect(22, 15, 23, 17, "#8a5a3a")
+    c.rect(8, 15, 27, 17, "#b8dca2")
+    c.dots([(10, 7), (11, 7), (12, 7), (11, 6), (13, 7)], "#ffffff")
+    c.rect(8, 11, 27, 11, "#ffffff"); c.rect(8, 10, 27, 10, "#e6e1d6")
+    for x in (14, 21):
+        c.rect(x, 5, x, 17, "#ffffff")
+    c.rect(6, 18, 29, 19, "#ffffff"); c.rect(6, 19, 29, 19, "#e2dccf")
+    # gingham valance
+    for x in range(7, 29):
+        for y in (3, 4):
+            c.dots([(x, y)], "#d9483b" if (x + y) % 2 == 0 else "#fbefe8")
+    c.dots([(x, 5) for x in range(8, 28, 3)], "#d9483b")
+    # shutters
+    for x0 in (2, 29):
+        c.rect(x0, 3, x0 + 4, 19, "#4f7a63")
+        frame(c, x0, 3, x0 + 4, 19, "#3f6551")
+        for y in range(5, 18, 2):
+            c.rect(x0 + 1, y, x0 + 3, y, "#3f6551")
+    # framed family photos
+    c.rect(39, 6, 46, 14, "#8a5a3a"); c.rect(40, 7, 45, 13, "#f6efe0")
+    c.rect(41, 8, 44, 12, "#cfe6f2"); c.rect(41, 11, 44, 12, "#5b7fc7")
+    c.rect(42, 9, 43, 10, "#f6d2b4"); c.rect(42, 8, 43, 8, "#c98b4a")
+    c.rect(48, 5, 57, 11, "#2b2d36"); c.rect(49, 6, 56, 10, "#f7c9b0")
+    for x, col in ((50, "#d9483b"), (53, "#5c9a5a"), (55, "#f2c84b")):
+        c.dots([(x, 7)], "#3a2f2b"); c.dots([(x, 8)], "#f6d2b4"); c.rect(x, 9, x, 10, col)
+    c.rect(49, 13, 55, 18, "#d9b45a"); c.rect(50, 14, 54, 17, "#fbf7ee")
+    c.rect(51, 15, 53, 16, "#e9a99b"); c.dots([(52, 15)], "#f2c84b")
+    # a pennant and a round frame
+    c.rect(80, 4, 80, 12, "#8a5a3a")
+    blob(c, {5: (81, 94), 6: (81, 92), 7: (81, 90), 8: (81, 88), 9: (81, 86), 10: (81, 84), 11: (81, 82)},
+         "#c8453b")
+    c.rect(81, 5, 82, 11, "#fbf7ee")
+    c.dots([(86, 6), (85, 7), (86, 7), (87, 7), (86, 8), (85, 8), (87, 8)], "#fbf7ee")
+    c.dots([(85, 6), (87, 6)], "#c8453b")
+    c.rect(89, 7, 92, 7, "#f2c84b")
+    for y in range(7, 17):
+        for x in range(95, 106):
+            d = math.hypot(x - 100, y - 11.5)
+            if d <= 4.2:
+                c.g[y][x] = "#8a5a3a" if d > 3.2 else ("#bfe3f5" if y < 12 else "#7fb26a")
+    c.dots([(99, 10), (100, 10), (99, 11), (100, 11)], "#f6d2b4")
+    c.dots([(100, 6)], "#5f6e84")
+
+
+# crown 0-1, wallpaper 2-19, chair rail 20-21, wainscot 22-30, baseboard 31-32
+AMERICAN_BANDS = [[0, 1, "#ffffff"], [1, 1, "#d9ccb2"], [2, 18, "#f0e5cc"], [20, 1, "#ffffff"], [21, 1, "#d6cfc1"],
+                  [22, 9, "#f8f5ee"], [31, 1, "#ffffff"], [32, 1, "#c8bfae"]]
+
+
+# --- terrace: a European home -------------------------------------------------------------------------
+
+GILT, GILT_DARK, GILT_LIGHT = "#d4a94e", "#a8812f", "#f2d488"
+PANEL, PANEL_HI, PANEL_LO = "#cfe0dc", "#eef4f1", "#b2c7c1"
+
+
+def european(c):
+    """A European home: pale duck-egg walls with moulded panels, a tall French window with long rose
+    drapes on a gilt rod, a gilded oval mirror over the desk and a portrait in a gilt frame."""
+    bands(c, EUROPEAN_BANDS)
+    for x0, x1 in ((38, 57), (78, 101)):
+        frame(c, x0, 5, x1, 18, PANEL_LO, PANEL_HI)
+    for x0 in range(4, 106, 13):
+        frame(c, x0, 23, x0 + 9, 29, PANEL_LO, PANEL_HI)
+    # the French window: white casements with many panes, sky and rooftops
+    c.rect(7, 3, 28, 24, "#f7f6f1")
+    c.rect(9, 5, 26, 22, "#d8ebf3")
+    c.rect(9, 5, 26, 9, "#c7e3f0")
+    c.rect(9, 18, 26, 22, "#a9b6c6")
+    c.rect(10, 16, 14, 17, "#a9b6c6"); c.rect(20, 15, 25, 17, "#a9b6c6")
+    c.dots([(12, 15), (22, 14), (23, 14)], "#c8705a")
+    c.dots([(11, 19), (14, 19), (21, 19), (24, 19), (11, 21), (21, 21)], "#f3e2a0")
+    c.dots([(12, 7), (13, 7), (14, 7), (13, 6)], "#ffffff")
+    for y in (10, 15, 20):
+        c.rect(9, y, 26, y, "#f7f6f1")
+    for x in (12, 23):
+        c.rect(x, 5, x, 22, "#f7f6f1")
+    c.rect(17, 4, 18, 23, "#f7f6f1"); c.rect(18, 4, 18, 23, "#e2e0d8")
+    c.dots([(16, 13), (19, 13)], GILT)
+    # long drapes on a gilt rod with finials
+    c.rect(1, 2, 34, 2, GILT)
+    c.dots([(0, 2), (35, 2)], GILT_DARK)
+    c.rect(3, 3, 32, 4, "#c9878f")
+    for x in range(3, 33, 3):
+        c.dots([(x + 1, 5)], "#c9878f")
+    drape(c, 1, 6, 3, 32, "#dca4aa", "#c8878f", GILT, 18)
+    drape(c, 29, 34, 3, 32, "#dca4aa", "#c8878f", GILT, 18)
+    c.rect(7, 18, 7, 18, GILT); c.rect(28, 18, 28, 18, GILT)
+    # a gilded oval mirror
+    for y in range(4, 17):
+        for x in range(41, 55):
+            d = ((x - 47.5) / 6.4) ** 2 + ((y - 10.5) / 6.0) ** 2
+            if d <= 1:
+                c.g[y][x] = GILT if d > 0.6 else "#e3eef0"
+                if d > 0.6 and (x > 49 and y > 11):
+                    c.g[y][x] = GILT_DARK
+    c.dots([(47, 3), (48, 3), (46, 4), (49, 4)], GILT)
+    c.dots([(47, 17), (48, 17)], GILT_DARK)
+    c.dots([(45, 8), (46, 7), (45, 9)], "#ffffff")
+    c.dots([(50, 12), (51, 11)], "#f7fbfb")
+    # a portrait in a gilt frame
+    c.rect(82, 6, 97, 18, GILT)
+    c.rect(82, 18, 97, 18, GILT_DARK); c.rect(97, 6, 97, 18, GILT_DARK)
+    c.dots([(82, 6), (97, 6), (82, 18), (97, 18)], GILT_LIGHT)
+    c.rect(84, 8, 95, 16, "#3f4f3e")
+    c.rect(84, 8, 95, 9, "#4b5c48")
+    blob(c, {9: (88, 91), 10: (87, 92), 11: (87, 92), 12: (87, 88), 13: (87, 87)}, "#5a3a28")
+    c.rect(89, 11, 91, 13, "#f3d6bf"); c.dots([(89, 12), (91, 12)], "#e9a99b")
+    blob(c, {13: (92, 92), 14: (87, 93), 15: (86, 94), 16: (85, 95)}, "#5b7fc7")
+    c.rect(89, 14, 91, 14, "#f3d6bf")
+    c.dots([(90, 15)], "#fbf7ee")
+
+
+# cornice 0-2, panelled wall 3-19, dado rail 20-21, dado 22-30, skirting 31-32
+EUROPEAN_BANDS = [[0, 1, "#f2f5f1"], [1, 1, "#dde8e4"], [2, 1, "#aec4be"], [3, 17, PANEL], [20, 1, "#f2f5f1"],
+                  [21, 1, "#b3c8c2"], [22, 9, "#c3d6d1"], [31, 1, "#f2f5f1"], [32, 1, "#9fb6b0"]]
+
+
+# --- hotel: a Las Vegas hotel room --------------------------------------------------------------------
+
+DAMASK, DAMASK_HI, DAMASK_LO, GOLD, GOLD_DARK = "#7a1f2b", "#8e2d39", "#5c1621", "#d4a94e", "#a87d2e"
+
+
+def hotel(c):
+    """A Las Vegas hotel room: deep red damask under a gold picture rail, a big window with heavy gold
+    drapes over the night city and its neon, a gold-framed art deco piece over the desk and a framed
+    ace of hearts on casino felt over the table."""
+    bands(c, HOTEL_BANDS)
+    MOTIF = [".X.", "XXX", ".X.", "X.X"]
+    for gy in range(5, 18, 6):
+        for gx in range(4, 110, 8):
+            ox = gx + (4 if (gy // 6) % 2 else 0)
+            for j, row in enumerate(MOTIF):
+                for i, ch in enumerate(row):
+                    if ch == "X" and clear_of_clock(ox + i, gy + j) and 2 <= ox + i <= 113:
+                        c.dots([(ox + i, gy + j)], DAMASK_HI)
+    for x in range(10, 110, 12):
+        c.rect(x, 24, x, 29, "#511320")
+    # the window: the city at night, neon
+    c.rect(5, 5, 30, 21, "#2a2236")
+    c.rect(6, 6, 29, 20, "#161b3f")
+    c.rect(6, 13, 29, 20, "#241f4f")
+    c.dots([(9, 8), (15, 7), (24, 7), (27, 9), (13, 9)], "#ffffff")
+    for x0, x1, top, col in ((6, 9, 12, "#2d3266"), (10, 13, 9, "#363b78"), (14, 16, 14, "#2d3266"),
+                             (17, 21, 8, "#3b3f80"), (22, 25, 11, "#2d3266"), (26, 29, 13, "#363b78")):
+        c.rect(x0, top, x1, 20, col)
+        for wy in range(top + 2, 20, 2):
+            for wx in range(x0 + 1, x1, 2):
+                if (wx * 3 + wy) % 4 != 0:
+                    c.dots([(wx, wy)], "#ffd66b")
+    c.rect(19, 6, 19, 7, "#f2d488"); c.dots([(19, 5)], "#fff4c2")
+    c.rect(11, 9, 12, 14, "#ff5fae"); c.dots([(11, 9), (12, 12)], "#ffc0de")
+    c.rect(22, 11, 26, 11, "#5fe8ff"); c.rect(22, 13, 26, 13, "#5fe8ff"); c.dots([(22, 12), (26, 12)], "#5fe8ff")
+    c.dots([(15, 12), (16, 13), (15, 14)], "#f2d488")
+    c.rect(6, 20, 29, 20, "#120f24")
+    # heavy gold drapes with a valance and tassels
+    c.rect(1, 3, 34, 3, GOLD_DARK)
+    drape(c, 1, 7, 4, 32, "#c99a3e", "#a87d2e", "#f2d488", 18)
+    drape(c, 28, 34, 4, 32, "#c99a3e", "#a87d2e", "#f2d488", 18)
+    c.rect(1, 4, 34, 5, "#b8893a")
+    c.rect(1, 4, 34, 4, "#d9b25e")
+    for x in range(3, 34, 4):
+        c.dots([(x, 6)], "#f2d488")
+    # a gold-framed art deco print: a gold sun setting over a dark sea
+    c.rect(40, 6, 57, 18, GOLD)
+    c.rect(40, 18, 57, 18, GOLD_DARK); c.rect(57, 6, 57, 18, GOLD_DARK)
+    c.rect(42, 8, 55, 16, "#1d2a3a")
+    c.rect(42, 8, 55, 12, "#2b2440")
+    for y in range(8, 13):
+        for x in range(42, 56):
+            if math.hypot(x - 48.5, y - 13) <= 4.2:
+                c.g[y][x] = GOLD
+    c.dots([(43, 9), (54, 8), (52, 9)], "#f2d488")
+    c.rect(42, 13, 55, 13, GOLD_DARK)
+    c.rect(45, 14, 52, 14, GOLD_DARK); c.rect(47, 16, 50, 16, GOLD_DARK)
+    # an ace of hearts on green felt, in a gold frame
+    c.rect(81, 6, 94, 19, GOLD)
+    c.rect(81, 19, 94, 19, GOLD_DARK); c.rect(94, 6, 94, 19, GOLD_DARK)
+    c.rect(83, 8, 92, 17, "#1f5a3f")
+    c.rect(84, 9, 90, 16, "#fbf7ee")
+    HEART = ["XX.XX", "XXXXX", ".XXX.", "..X.."]
+    c.dots([(85 + i, 11 + j) for j, row in enumerate(HEART) for i, ch in enumerate(row) if ch == "X"], "#c8453b")
+
+
+# ceiling 0-1, gold picture rail 2, damask 3-20, gold rail 21, lower panels 22-30, skirting 31-32
+HOTEL_BANDS = [[0, 2, "#3a0d14"], [2, 1, GOLD], [3, 1, DAMASK_LO], [4, 17, DAMASK], [21, 1, GOLD], [22, 1, GOLD_DARK],
+               [23, 8, "#641a26"], [31, 1, "#3a1d14"], [32, 1, "#24110c"]]
+
+
+# key -> (title, draw, bands).
 VARIANTS = {
-    "sage": ("Sage", sage, SAGE_BANDS),
-    "brick": ("Brick", brick, BRICK_BANDS),
-    "hanok": ("Hanok", hanok, HANOK_BANDS),
-    "night": ("Night sky", night, NIGHT_BANDS),
+    "korean": ("Korean apartment", korean, KOREAN_BANDS),
+    "japanese": ("Japanese apartment", japanese, JAPANESE_BANDS),
+    "shoji": ("Shoji room", shoji, SHOJI_BANDS),
+    "american": ("American home", american, AMERICAN_BANDS),
+    "european": ("European salon", european, EUROPEAN_BANDS),
+    "hotel": ("Hotel suite", hotel, HOTEL_BANDS),
 }

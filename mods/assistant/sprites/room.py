@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the 비서's office in pieces the person can swap from the office's right-click menu: a wall
-(with its window and what hangs on it), a floor, a bed, a desk and a table (with its light). Each kind
+"""Draws the 비서's office in pieces, furnished to suit the building of the town it's in: a wall (with
+its window and what hangs on it), a floor, a bed, a desk and a table (with its light). Each kind
 lives in its own module under room/ (walls.py, floors.py, beds.py, desks.py, tables.py), one draw
 function per choice, each painting a 116x40 canvas in the office's own cells; this script cuts each
 piece out of its canvas and writes:
@@ -10,9 +10,13 @@ piece out of its canvas and writes:
   room-bed-<key>.svg         cells 0..35 x 16..39, and room-quilt-<key>.svg (the bed's quilt box)
   room-desk-<key>.svg        cells 34..79 x 16..39
   room-table-<key>.svg       cells 78..115 x 0..39, and room-tablefront-<key>.svg (its front box)
-  room.json                  the choices (key, title) and what office.js needs to know about each:
+  room.json                  the pieces (key, title) and what office.js needs to know about each:
                              a wall's and a floor's bands, a bed's sleeper/quilt/hit, a table's
-                             seat/food/front/hit
+                             seat/food/front/hit; and "themes": THEMES below, which pieces furnish
+                             the room in each kind of building of the town
+
+Every piece a theme names must exist, and the modules keep only pieces some theme uses; any other
+room-*.svg here (one this run didn't write) is removed.
 
 office.js stacks the pieces (wall, floor, bed, desk, table), draws the secretary and the clock's
 hands, the screen and the food over them, then the quilt and the table's front. The assistant mod
@@ -24,6 +28,22 @@ import os
 
 from room.base import Canvas, W, H
 from room import walls, floors, beds, desks, tables
+
+# building key -> the room it gets
+THEMES = {
+    "kapt": {"title": "Korean home", "wall": "korean", "floor": "ondol", "bed": "wood", "desk": "office",
+             "table": "dining"},
+    "apartment": {"title": "Japanese home", "wall": "japanese", "floor": "oak", "bed": "wood", "desk": "wooden",
+                  "table": "cafe"},
+    "minka": {"title": "Japanese old house", "wall": "shoji", "floor": "tatami", "bed": "futon", "desk": "wooden",
+              "table": "kotatsu"},
+    "brownstone": {"title": "American home", "wall": "american", "floor": "walnut", "bed": "iron",
+                   "desk": "wooden", "table": "rustic"},
+    "terrace": {"title": "European home", "wall": "european", "floor": "parquet", "bed": "iron", "desk": "writing",
+                "table": "marble"},
+    "hotel": {"title": "Hotel", "wall": "hotel", "floor": "carpet", "bed": "hotel", "desk": "hotel",
+              "table": "roomservice"},
+}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOX = {"wall": (0, 0, 115, 32), "floor": (0, 33, 115, 39), "bed": (0, 16, 35, 39), "desk": (34, 16, 79, 39),
@@ -59,7 +79,8 @@ def picture(c, x0, y0, x1, y1):
             f'shape-rendering="crispEdges">' + "".join(rects) + "</svg>\n")
 
 
-def write(name, c, box):
+def write(name, c, box, written):
+    written.add(name)
     with open(os.path.join(HERE, name), "w") as f:
         f.write(picture(c, *box))
 
@@ -70,7 +91,7 @@ def inside(box, outer, what):
 
 
 def main():
-    art = {}
+    art, written = {}, set()
     for kind, mod, extra in (("wall", walls, None), ("floor", floors, None), ("bed", beds, "quilt"),
                              ("desk", desks, None), ("table", tables, "front")):
         out = []
@@ -79,7 +100,7 @@ def main():
             draw(c)
             if kind == "wall":
                 clock(c)
-            write(f"room-{kind}-{key}.svg", c, BOX[kind])
+            write(f"room-{kind}-{key}.svg", c, BOX[kind], written)
             entry = {"key": key, "title": title}
             if kind in ("wall", "floor"):
                 entry["bands"] = meta
@@ -87,10 +108,18 @@ def main():
                 entry.update(meta)
             if extra:
                 inside(meta[extra], BOX[kind], f"{kind} {key} {extra}")
-                write(f"room-{'quilt' if kind == 'bed' else 'tablefront'}-{key}.svg", c, meta[extra])
+                write(f"room-{'quilt' if kind == 'bed' else 'tablefront'}-{key}.svg", c, meta[extra], written)
             out.append(entry)
         art[kind + "s"] = out
         print(kind, ", ".join(e["key"] for e in out))
+    for building, theme in THEMES.items():
+        for kind in ("wall", "floor", "bed", "desk", "table"):
+            assert any(e["key"] == theme[kind] for e in art[kind + "s"]), f"theme {building}: no {kind} {theme[kind]}"
+    art["themes"] = THEMES
+    for name in sorted(os.listdir(HERE)):
+        if name.startswith("room-") and name.endswith(".svg") and name not in written:
+            os.remove(os.path.join(HERE, name))
+            print("removed", name)
     with open(os.path.join(HERE, "room.json"), "w") as f:
         json.dump(art, f, indent=1)
         f.write("\n")
