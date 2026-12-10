@@ -152,128 +152,93 @@ export function bikeView(u, { time = "day", winter = false, color = "#7fbf9a", f
 
 // ---------------------------------------------------------------- recycling station
 
-// A Seoul complex's recycling corner (분리수거장), from the front: a low enclosure of green steel
-// posts and rails, mesh across its back and a short grey lid on top, with a lamp in its front rail and
-// a plain sign plate inside. a lid, A its front edge, F frame, m mesh, o lamp, D concrete pad, G sign
-// header, S plate, s its lines.
-const ENCLOSURE_W = 26;
-const ENCLOSURE = [
-  ".aaaaaaaaaaaaaaaaaaaaaaaa.",
-  "AAAAAAAAAAAAAAAAAAAAAAAAAA",
-  "FFFFFFFFFFFFooFFFFFFFFFFFF",
-  "F.m..m..m..m..m..mGGGGGG.F",
-  "FmmmmmmmmmmmmmmmmmSssssSmF",
-  "F.m..m..m..m..m..mSSSSSS.F",
-  "F.m..m..m..m..m..m..m..m.F",
-  "FmmmmmmmmmmmmmmmmmmmmmmmmF",
-  "F.m..m..m..m..m..m..m..m.F",
-  "F.m..m..m..m..m..m..m..m.F",
-  "FmmmmmmmmmmmmmmmmmmmmmmmmF",
-  "F.m..m..m..m..m..m..m..m.F",
-  "F.m..m..m..m..m..m..m..m.F",
-  "FmmmmmmmmmmmmmmmmmmmmmmmmF",
-  "F.m..m..m..m..m..m..m..m.F",
-  "F.m..m..m..m..m..m..m..m.F",
-  "FmmmmmmmmmmmmmmmmmmmmmmmmF",
-  "FFFFFFFFFFFFFFFFFFFFFFFFFF",
-  "DDDDDDDDDDDDDDDDDDDDDDDDDD",
+// A Seoul complex's recycling corner (분리수거장), kept flat and plain: a low green screen with a
+// darker cap behind three bins on a concrete pad, and a tied stack of flattened cardboard beside it.
+// A cap, P screen, D pad.
+const SCREEN_W = 25;
+const SCREEN = [
+  "AAAAAAAAAAAAAAAAAAAAAAAAA",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "PPPPPPPPPPPPPPPPPPPPPPPPP",
+  "DDDDDDDDDDDDDDDDDDDDDDDDD",
 ];
-const ENCLOSURE_SNOW = ["..wwwww.wwwwwwwww...wwwww.", "wwwwwwwwwwwwwwwwwwwwwwwwww"];
-// What fills the enclosure's left side: a big clear plastic bag of PET bottles, some standing up
-// out of its mouth and more lying in it, and a wire cage of cans. The bag: B its edge, b its clear
-// blue film, p bottles, q a green-tinted one, c caps, L M labels. The cage: k wire, n N steel cans'
-// tops and sides, r R red ones, y Y gold ones.
-const BOTTLES = [
-  "..c....c",
-  "..p...p.",
-  ".ppp.pp.",
-  ".LLLMp..",
-  "BBBBBBBB",
-  "BbbppppB",
-  "BcpLLLLB",
-  "BbbppppB",
-  "BqqqqbbB",
-  "BMMMMqcB",
-  "BqqqqbbB",
-  "BbbppppB",
-  "BcpLLLLB",
-  "BbbppppB",
-  ".BBBBBB.",
+const SCREEN_SNOW = ["..wwwwww...wwwwwwwww.www.", "wwwwwwwwwwwwwwwwwwwwwwwww"];
+// The bins, each a solid block under a lighter lid with one white sign of what goes in: a plastic
+// bottle, a can, a stack of paper. L lid, B body, W sign.
+const BINS = [
+  ["#3d6fc0", [
+    "LLLLLLL",
+    "BBBBBBB",
+    "BBBWBBB",
+    "BBBWBBB",
+    "BBWWWBB",
+    "BBWWWBB",
+    "BBWWWBB",
+    "BBWWWBB",
+    "BBBBBBB",
+  ]],
+  ["#9aa2ab", [
+    "LLLLLLL",
+    "BBBBBBB",
+    "BBBBBBB",
+    "BBWWWBB",
+    "BBWWWBB",
+    "BBWWWBB",
+    "BBWWWBB",
+    "BBBBBBB",
+    "BBBBBBB",
+  ]],
+  ["#a8743f", [
+    "LLLLLLL",
+    "BBBBBBB",
+    "BBBBBBB",
+    "BWWWWWB",
+    "BBBBBBB",
+    "BWWWWWB",
+    "BBBBBBB",
+    "BBBBBBB",
+    "BBBBBBB",
+  ]],
 ];
-const CANS = [
-  "........",
-  "..nn....",
-  "..NNrr..",
-  "..NNRR..",
-  "kkkkkkkk",
-  "knnrrnnk",
-  "kNNRRNNk",
-  "kNNRRNNk",
-  "krrnnyyk",
-  "kRRNNYYk",
-  "kRRNNYYk",
-  "knnyynnk",
-  "kNNYYNNk",
-  "kNNYYNNk",
-  ".kkkkkk.",
-];
-// A small sorting bin: L lid, B body, W label, D shade, K wheels.
-const BIN = [
-  "LLLL",
-  "BBBB",
-  "BWWB",
-  "BBBB",
-  "BBBB",
-  "BBBB",
-  "DBBD",
-  "K..K",
-];
-// Glass and paper.
-const BINS = ["#3f9a5a", "#3d6fc0"];
-// Flattened cardboard boxes stacked and tied with a white band: q top, C c layers and their edges, j band.
+// Flattened cardboard, stacked and tied with a white band: C c layers, j band.
 const CARDBOARD = [
-  ".qqjqqq",
-  "CCCjCCC",
-  "cccjccc",
-  "CCjCCC.",
-  "jjjjjjj",
-  "cCCjCCC",
-  "CCCjCCC",
+  "CCjCCC",
+  "ccjccc",
+  "jjjjjj",
+  "ccjccc",
+  "CCjCCC",
+  "ccjccc",
 ];
-const CARDBOARD_SNOW = [".wwwwww"];
-export const RECYCLING_BOX = { w: ENCLOSURE_W + 8, h: 21 };
+export const RECYCLING_BOX = { w: SCREEN_W + 7, h: 16 };
 
-/** A recycling corner (34x19 cells under two rows kept for snow): a mesh-backed green enclosure
- *  holding a bag of bottles, a cage of cans and two bins, with tied cardboard beside it; its lamp is lit after dark. */
+/** A recycling corner (32x14 cells under two rows kept for snow): three bins before a low green
+ *  screen, and tied cardboard beside it. */
 export function recyclingView(u, { time = "day", winter = false } = {}) {
-  const night = time === "night";
-  const H = RECYCLING_BOX.h, top = 2, cx = ENCLOSURE_W + 1, cy = H - CARDBOARD.length;
+  const H = RECYCLING_BOX.h, top = 2, cx = SCREEN_W + 1, cy = H - CARDBOARD.length;
   const pal = {
-    a: tone("#b6bec4", time), A: tone("#7d8790", time), F: tone("#3f8a5c", time), m: tone("#a9c9b3", time),
-    o: night ? "#ffe08a" : tone("#d9dccf", time), D: tone("#b9b4a8", time),
-    G: tone("#3f8a5c", time), S: tone("#f4f1e8", time), s: tone("#9aa3ad", time), w: SNOW,
-    q: tone("#d9b47e", time), C: tone("#c49a62", time), c: tone("#a57d4c", time), j: tone("#e9e2d0", time),
+    A: tone("#4a7a5e", time), P: tone("#6a9c7d", time), D: tone("#b9b4a8", time), w: SNOW,
+    C: tone("#c49a62", time), c: tone("#a57d4c", time), j: tone("#efe9dc", time),
   };
-  const kids = [];
-  // After dark the lamp lights the inside a little.
-  if (night) kids.push(cells(u, 1, top + 3, ENCLOSURE_W - 2, ENCLOSURE.length - 4).bg("#fff3c814"));
-  kids.push(cells(u, 0, top, ENCLOSURE_W, ENCLOSURE.length).children(paint(ENCLOSURE, pal, u)));
-  const fill = {
-    B: tone("#5d9cc4", time), b: tone("#a8d5ec", time), p: tone("#eef8fc", time), q: tone("#cfeedd", time), c: tone("#2f6fc0", time),
-    L: tone("#4fae6a", time), M: tone("#d8473c", time), k: tone("#4a4f58", time),
-    n: tone("#eef1f4", time), N: tone("#a9b0b8", time), r: tone("#ec8a80", time), R: tone("#c8372e", time),
-    y: tone("#f5dc8a", time), Y: tone("#d9a52e", time),
-  };
-  kids.push(cells(u, 1, top + 3, 8, BOTTLES.length).children(paint(BOTTLES, fill, u)),
-    cells(u, 9, top + 3, 8, CANS.length).children(paint(CANS, fill, u)));
-  BINS.forEach((c, i) => {
-    const bp = { L: tone(mix(c, "#000000", 0.18), time), B: tone(c, time), W: tone("#f4f1e8", time), D: tone(mix(c, "#000000", 0.3), time), K: tone("#2a2c33", time) };
-    kids.push(cells(u, 17 + i * 4, top + 17 - BIN.length, 4, BIN.length).children(paint(BIN, bp, u)));
+  const kids = [cells(u, 0, top, SCREEN_W, SCREEN.length).children(paint(SCREEN, pal, u))];
+  BINS.forEach(([c, rows], i) => {
+    const bp = { L: tone(mix(c, "#ffffff", 0.3), time), B: tone(c, time), W: tone("#f4f1e8", time) };
+    kids.push(cells(u, 1 + i * 8, H - 1 - rows.length, 7, rows.length).children(paint(rows, bp, u)));
   });
-  kids.push(cells(u, cx, cy, 7, CARDBOARD.length).children(paint(CARDBOARD, pal, u)));
+  kids.push(cells(u, cx, cy, 6, CARDBOARD.length).children(paint(CARDBOARD, pal, u)));
   if (winter) {
-    kids.push(cells(u, 0, 0, ENCLOSURE_W, 2).children(paint(ENCLOSURE_SNOW, pal, u)),
-      cells(u, cx, cy - 1, 7, 1).children(paint(CARDBOARD_SNOW, pal, u)));
+    kids.push(cells(u, 0, 0, SCREEN_W, 2).children(paint(SCREEN_SNOW, pal, u)),
+      cells(u, cx, cy - 1, 6, 1).bg(SNOW));
+    BINS.forEach((_, i) => kids.push(cells(u, 1 + i * 8, H - 2 - BINS[i][1].length, 7, 1).bg(SNOW)));
   }
   return div().relative().flex_none().w(Math.round(RECYCLING_BOX.w * u)).h(Math.round(H * u)).children(kids);
 }
