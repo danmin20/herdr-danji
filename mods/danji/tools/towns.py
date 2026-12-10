@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Danji's town band: six towns drawn as pixel art.
+"""Danji's town band: seven towns drawn as pixel art.
 
 Every town is a far row that repeats across the band plus a few landmarks, each drawn by day
 and by night. At night the windows light up here and there and the edges that face the sky
@@ -973,6 +973,253 @@ def country_poles():
 
 
 # =============================================================================================
+# Countryside (Korea)
+
+mats(kr_mtn_back=("#8fb4a6", "#1f2d45"), kr_mtn_back_lt=("#a9c8bb", "#283a55"),
+     kr_mtn=("#5f9a5a", "#1c3329"), kr_mtn_lt=("#78b067", "#244232"), kr_mtn_dk=("#4b8249", "#162a22"),
+     kr_paddy=("#9fca62", "#2a4231"), kr_paddy_ln=("#86b552", "#22382a"),
+     kr_vinyl=("#eef2f0", "#5d6478"), kr_vinyl_sd=("#c9d3d0", "#474e63"), kr_vinyl_rib=("#aab8b4", "#3c4257"),
+     kr_tiny_wall=("#efe9dc", "#4a4c63"), kr_tiny_roof=("#3f7fb8", "#243553"),
+     kr_wall_stone=("#b5ad9c", "#4d4c5c"), kr_wall_stone_lt=("#cdc6b5", "#5b5a6c"), kr_wall_joint=("#8f877a", "#36364a"),
+     kr_wall_cap=("#575d66", "#262a39"),
+     kr_jang_wood=("#c9a77a", "#5e5048"), kr_jang_sd=("#a8865d", "#4b4039"), kr_jang_hat=("#2d2a2c", "#151420"),
+     kr_jang_red=("#c2463a", "#6e3636"), kr_jang_blue=("#3d7fa8", "#2c4a68"), kr_jang_ink=("#2d2a2c", "#1a1824"),
+     kr_jang_eye=("#ffffff", "#c4c2cc"), kr_mound=("#8a7b5c", "#3a3a40"),
+     kr_sotdae=("#a68459", "#4e4239"), kr_bird=("#6e5038", "#3a302e"),
+     kr_house_wall=("#f1ece0", "#5b5b72"), kr_house_sd=("#d9d2c2", "#4b4b60"), kr_house_base=("#a59d8f", "#3f3f52"),
+     kr_house_roof=("#3d86c4", "#27406a"), kr_house_roof_lt=("#5fa2d6", "#30497a"), kr_house_roof_dk=("#2c6a9e", "#1d3257"),
+     kr_porch=("#b9c2c8", "#4a5064"), kr_post=("#d9dde0", "#5a5f74"), kr_chimney=("#8c8478", "#3a3a4c"),
+     kr_dish=("#e8eaec", "#6c7088"), kr_tank=("#2f6fae", "#233a60"),
+     kr_kaki_leaf=("#4f8f43", "#1d3527"), kr_kaki_leaf_lt=("#6aa653", "#26432f"), kr_kaki_leaf_dk=("#3d7438", "#172b21"),
+     kr_kaki_trunk=("#6e5038", "#352b2c"), kr_kaki=("#f08a24", "#8a5a3a"),
+     kr_zelk=("#4c8a46", "#1b3226"), kr_zelk_lt=("#66a356", "#24402e"), kr_zelk_dk=("#3a7139", "#152820"),
+     kr_zelk_trunk=("#6b5643", "#33292b"),
+     kr_jeong_roof=("#4f5560", "#242836"), kr_jeong_roof_lt=("#666d7a", "#2f3445"), kr_jeong_wood=("#7a5538", "#3a2e2e"),
+     kr_jeong_floor=("#b08a5c", "#4d4039"), kr_jeong_stone=("#a9a497", "#4a4b5c"),
+     kr_pole=("#b4b2ab", "#5e6072"), kr_pole_sd=("#8f8d86", "#484a5c"), kr_arm=("#6b6861", "#383a4c"),
+     kr_trans=("#9aa2a8", "#4f566a"), kr_trans_dk=("#737b82", "#3e4458"),
+     kr_horn=("#e6e8ea", "#8a8fa3"), kr_horn_dk=("#b5bac0", "#62677c"),
+     kr_mirror_pole=("#e8742f", "#9a5236"), kr_mirror=("#cfe4f0", "#5d7593"), kr_grass=("#5e9a4c", "#203a2c"))
+mats("flat", kr_wire=("#5d626c", "#3a416b"))
+mats("glow", kr_insul=("#eeeeea", "#a9adbf"), kr_lamp=("#e0e4e6", "#fff1b0"), kr_jeong_lamp=("#7a5538", "#ffd36e"))
+mats("win", kr_glass=("#b8d3e0", "#2d334d"), kr_tiny_win=("#efe9dc", "#2a2d45"))
+
+
+def kr_far():
+    H = 24
+    p = Pic(48, H, tile=True)
+
+    def ridge(x, base, waves):
+        a = 2 * math.pi * x / 48
+        return base + sum(amp * math.sin(k * a + ph) for k, amp, ph in waves)
+
+    # soft blue-green mountains behind, then the near wooded hills, rounder and lower than the Alps
+    tops = [H - rnd(ridge(x, 12, [(1, 3.6, 0.3), (2, 2.4, 1.9), (3, 1.0, 0.8)])) for x in range(48)]
+    for x, top in enumerate(tops):
+        p.col(x, top, H - 1, "kr_mtn_back")
+        if top <= tops[x - 1]:
+            p.put(x, top, "kr_mtn_back_lt")
+    near = [H - rnd(ridge(x, 7, [(1, 2.4, 2.6), (2, 1.6, 0.5), (3, 0.9, 2.2), (5, 0.4, 1)])) for x in range(48)]
+    for x, top in enumerate(near):
+        p.col(x, top, H - 1, "kr_mtn")
+        if top <= near[x - 1]:
+            p.put(x, top, "kr_mtn_lt")
+        for y in range(top + 1, H):
+            if h01("krtree", x, y) < 0.22:
+                p.put(x, y, "kr_mtn_dk")
+            elif h01("krtl", x, y) < 0.08:
+                p.put(x, y, "kr_mtn_lt")
+    # a row of vinyl greenhouses and a far-off house with a blue roof
+    for gx in (34, 40):
+        p.stamp(gx, H - 5, [".vvvv.", "vvvvvv", "vrvvrv", "srsssr"],
+                {"v": "kr_vinyl", "r": "kr_vinyl_rib", "s": "kr_vinyl_sd"})
+    hx, base = 23, H - 2
+    p.rect(hx, base - 2, 5, 2, "kr_tiny_wall")
+    p.row(base - 3, hx - 1, hx + 5, "kr_tiny_roof")
+    p.window(hx + 1, base - 2, m="kr_tiny_win", chance=0.9)
+    p.window(hx + 3, base - 2, m="kr_tiny_win", chance=0.4)
+    p.rect(0, H - 2, 48, 2, "kr_paddy")
+    for x in range(0, 48, 4):
+        p.put(x, H - 2, "kr_paddy_ln")
+        p.put(x + 2, H - 1, "kr_paddy_ln")
+    return p
+
+
+def kr_jangseung():
+    """The village guardians: a pair of jangseung by a stone wall, and a sotdae (a pole with a
+    wooden bird) behind them."""
+    w = 26
+    p = Pic(w, 24)
+    # the stone wall (doldam) with a tiled cap, running behind
+    for y in range(17, 24):
+        for x in range(0, w):
+            p.put(x, y, "kr_wall_stone")
+    p.row(16, 0, w - 1, "kr_wall_cap")
+    p.row(15, 1, w - 2, "kr_wall_cap")
+    for y in range(17, 24):
+        off = (y % 2) * 2
+        for x in range(off, w, 4):
+            p.put(x, y, "kr_wall_joint")
+            if x + 1 < w and h01("krst", x, y) < 0.5:
+                p.put(x + 1, y, "kr_wall_stone_lt")
+    # the sotdae: a tall thin pole, a wooden duck on top
+    sx = 20
+    p.col(sx, 2, 23, "kr_sotdae")
+    p.stamp(sx - 2, 0, [".bb..", "bbbbb", "..bbb"], {"b": "kr_bird"})
+    p.put(sx + 2, 1, "kr_bird")
+    p.put(sx - 3, 0, "kr_bird")
+    # Cheonha daejanggun: a black hat, the big eyes, the grin, a red body with an ink column
+    A = [
+        "..kkk..",
+        "..kkk..",
+        "kkkkkkk",
+        ".WWWWW.",
+        ".eWWWe.",
+        ".WWnWW.",
+        ".WtttW.",
+        ".WWWWW.",
+        "..rrr..",
+        "..rkr..",
+        "..rkr..",
+        "..rkr..",
+        "..rkr..",
+        "..rrr..",
+        "..rrr..",
+        ".mmmmm.",
+    ]
+    key = {"k": "kr_jang_hat", "W": "kr_jang_wood", "e": "kr_jang_ink", "n": "kr_jang_sd", "t": "kr_jang_eye",
+           "r": "kr_jang_red", "m": "kr_mound"}
+    p.stamp(2, 24 - len(A), A, key)
+    # Jiha yeojanggun: no hat, a rounded head, a blue body
+    B = [
+        "..WWW..",
+        ".WWWWW.",
+        ".eWWWe.",
+        ".WWnWW.",
+        ".WtttW.",
+        ".WWWWW.",
+        "..bbb..",
+        "..bkb..",
+        "..bkb..",
+        "..bkb..",
+        "..bkb..",
+        "..bbb..",
+        "..bbb..",
+        ".mmmmm.",
+    ]
+    key["b"] = "kr_jang_blue"
+    p.stamp(10, 24 - len(B), B, key)
+    return p
+
+
+def kr_house():
+    """A village house: cream walls under a blue roof, a glassed porch, a satellite dish and a water
+    tank on top, and a persimmon tree heavy with fruit beside it."""
+    w = 32
+    p = Pic(w, 19)
+    # the persimmon tree, behind the house's right end
+    for cx, cy, rx, ry, m in [(25, 6, 6, 5, "kr_kaki_leaf"), (21, 8, 3.5, 3.5, "kr_kaki_leaf"),
+                              (28, 8, 3.5, 4, "kr_kaki_leaf"), (24, 3, 3.5, 2.5, "kr_kaki_leaf_lt"),
+                              (27, 10, 4, 2.5, "kr_kaki_leaf_dk")]:
+        p.oval(cx, cy, rx, ry, m)
+    p.rect(24, 11, 2, 8, "kr_kaki_trunk")
+    p.put(23, 12, "kr_kaki_trunk")
+    p.put(26, 13, "kr_kaki_trunk")
+    for x, y in [(21, 6), (24, 4), (27, 7), (29, 5), (23, 9), (26, 10), (30, 9), (20, 9), (25, 7), (28, 11)]:
+        p.put(x, y, "kr_kaki")
+    # the house
+    x0, x1 = 1, 21
+    p.row(6, x0 + 3, x1 - 3, "kr_house_roof_dk")          # a low hipped roof, its ridge
+    p.row(7, x0 + 2, x1 - 2, "kr_house_roof_lt")
+    p.row(8, x0 + 1, x1 - 1, "kr_house_roof")
+    p.row(9, x0, x1, "kr_house_roof")
+    p.row(10, x0 - 1, x1 + 1, "kr_house_roof_dk")
+    for x in range(x0 + 2, x1 - 1, 2):
+        p.put(x, 8, "kr_house_roof_lt")
+    p.rect(x0 + 13, 4, 1, 2, "kr_chimney")                 # a stovepipe and a satellite dish
+    p.stamp(x0 + 4, 3, [".dd", "ddd", ".d."], {"d": "kr_dish"})
+    p.rect(x0 + 16, 4, 3, 2, "kr_tank")                    # a blue water tank on the roof
+    p.rect(x0, 11, x1 - x0 + 1, 6, "kr_house_wall")
+    p.col(x1, 11, 16, "kr_house_sd")
+    # the glassed-in porch along the front, a door, a small window
+    p.rect(x0 + 1, 12, 11, 4, "kr_porch")
+    for i, wx in enumerate(range(x0 + 2, x0 + 12, 3)):
+        p.window(wx, 12, 2, 4, "kr_glass", chance=0.75 if i in (1, 2) else 0.45)
+    p.window(x0 + 14, 12, 2, 2, "kr_glass", chance=0.5)
+    p.window(x0 + 17, 12, 2, 2, "kr_glass", chance=0.6)
+    p.row(17, x0 - 1, x1 + 1, "kr_house_base")
+    p.row(18, x0 - 1, x1 + 1, "kr_house_base")
+    return p
+
+
+def kr_poles():
+    """The village lane: concrete poles with sagging wires and the village loudspeakers, a big
+    zelkova shading a little pavilion (jeongja), a road mirror."""
+    w = 46
+    p = Pic(w, 24)
+    poles = [1, 29, 43]
+    for x in poles:
+        p.col(x, 2, 23, "kr_pole")
+        p.col(x + 1, 2, 23, "kr_pole_sd")
+        p.row(4, x - 1, x + 2, "kr_arm")
+        p.put(x - 1, 3, "kr_insul")
+        p.put(x + 2, 3, "kr_insul")
+    for a, b in zip(poles, poles[1:]):
+        for x0, x1, y0, sag in [(a + 2, b - 1, 3, 2.4), (a + 1, b, 9, 1.6)]:
+            prev = None
+            for x in range(x0 + 1, x1):
+                t = (x - x0) / (x1 - x0)
+                y = rnd(y0 + sag * 4 * t * (1 - t))
+                p.put(x, y, "kr_wire")
+                if prev is not None and abs(y - prev) > 1:
+                    p.col(x, prev, y, "kr_wire")
+                prev = y
+    # the old zelkova by the lane, in front of the first pole
+    for cx, cy, rx, ry, m in [(10, 8, 8.5, 6, "kr_zelk"), (4, 11, 4, 3, "kr_zelk"), (16, 10, 4, 3.5, "kr_zelk"),
+                              (9, 4, 5.5, 3.5, "kr_zelk_lt"), (12, 11, 5.5, 2.5, "kr_zelk_dk")]:
+        p.oval(cx, cy, rx, ry, m)
+    for y in range(1, 15):
+        for x in range(0, 20):
+            if p.at(x, y) == "kr_zelk" and h01("zk", x, y) < 0.16:
+                p.put(x, y, "kr_zelk_dk")
+    p.rect(9, 12, 3, 12, "kr_zelk_trunk")
+    p.put(8, 23, "kr_zelk_trunk")
+    p.put(12, 23, "kr_zelk_trunk")
+    p.put(8, 13, "kr_zelk_trunk")
+    p.put(12, 14, "kr_zelk_trunk")
+    # the pavilion in its shade: a tiled roof with upturned ends, four posts, a raised wooden floor
+    J = [
+        "......ddddd......",
+        "k...RRRRRRRRR...k",
+        "kRRRRRRRRRRRRRRRk",
+        ".LLLLLLLLLLLLLLL.",
+        "..w...w...w...w..",
+        "..w...w.l.w...w..",
+        "..w...w...w...w..",
+        ".fffffffffffffff.",
+        "..w...........w..",
+        ".sssssssssssssss.",
+    ]
+    p.stamp(12, 14, J, {"d": "kr_jeong_roof", "k": "kr_jeong_roof_lt", "R": "kr_jeong_roof", "L": "kr_jeong_roof_lt",
+                        "w": "kr_jeong_wood", "f": "kr_jeong_floor", "s": "kr_jeong_stone", "l": "kr_jeong_lamp"})
+    # a transformer and the village loudspeakers on the middle pole, a lamp on the last
+    q = poles[1]
+    p.rect(q + 2, 11, 2, 4, "kr_trans")
+    p.col(q + 3, 11, 14, "kr_trans_dk")
+    p.stamp(q - 3, 5, ["hh.", "hhH", "hh."], {"h": "kr_horn", "H": "kr_horn_dk"})
+    p.stamp(q + 2, 5, [".hh", "Hhh", ".hh"], {"h": "kr_horn", "H": "kr_horn_dk"})
+    p.row(9, poles[2] - 3, poles[2] - 1, "kr_arm")
+    p.put(poles[2] - 3, 10, "kr_lamp")
+    # a road mirror on its orange post
+    p.stamp(35, 8, [".ooo.", "ommmo", "ommmo", ".ooo."], {"o": "kr_mirror_pole", "m": "kr_mirror"})
+    p.col(37, 12, 23, "kr_mirror_pole")
+    for x in poles[1:] + [37]:
+        p.row(23, x - 1, x + 2, "kr_grass")
+        p.put(x - 1, 22, "kr_grass")
+    return p
+
+
+# =============================================================================================
 # Tokyo
 
 mats(tt_deck=("#e2e5ea", "#5a5f80"), tt_deck_sd=("#c2c7cf", "#4a4f70"),
@@ -1217,12 +1464,12 @@ TOWNS = [
          ground=dict(day="#b6ae9e", night="#474a5e"),
          parts=[("far", seoul_far, "tile"), ("namsan", seoul_namsan, {"left": 8}),
                 ("gate", seoul_gate, {"at": 0.42}), ("lotte", seoul_lotte, {"right": 7})]),
-    dict(key="countryside", title="Countryside (JP)", place=(36.30, 137.90), street="fields", keepLeft=True,
-         cars=["#f2f2ef", "#8fb6cc", None, "#d8cfb8"],
-         sky=dict(day=("#7cc0f0", "#e0f2fb"), sunset=("#6a6cae", "#ffbf80"), night=("#0c1330", "#283463")),
-         ground=dict(day="#7caa4e", night="#2c4636"),
-         parts=[("far", country_far, "tile"), ("shrine", country_shrine, {"left": 5}),
-                ("farmhouse", country_farmhouse, {"at": 0.31}), ("poles", country_poles, {"right": 3})]),
+    dict(key="koreancountry", title="Countryside (KR)", place=(35.82, 127.15), street="fields", keepLeft=False,
+         cars=["#f2f2ef", "#3b6fb6", None, "#c8402e"],
+         sky=dict(day=("#78bdf0", "#ddf0fb"), sunset=("#626aae", "#ffb886"), night=("#0d1432", "#2a3666")),
+         ground=dict(day="#83ad52", night="#2d4636"),
+         parts=[("far", kr_far, "tile"), ("jangseung", kr_jangseung, {"left": 5}),
+                ("house", kr_house, {"at": 0.31}), ("poles", kr_poles, {"right": 3})]),
     dict(key="tokyo", title="Tokyo", place=(35.68, 139.77), street="road", keepLeft=True,
          cars=["#f4f4f1", "#24324f", "#a9afb7", "#c63d31"],
          sky=dict(day=("#92c5ec", "#dcebf6"), sunset=("#6962a8", "#ffab8a"), night=("#141936", "#38355f")),
@@ -1230,6 +1477,12 @@ TOWNS = [
          parts=[("far", tokyo_far, "tile"), ("skytree", tokyo_skytree, {"right": 27}),
                 ("offices", tokyo_offices, {"at": 0.38}), ("tower", tokyo_tower, {"left": 22}),
                 ("store", tokyo_store, {"right": 3})]),
+    dict(key="countryside", title="Countryside (JP)", place=(36.30, 137.90), street="fields", keepLeft=True,
+         cars=["#f2f2ef", "#8fb6cc", None, "#d8cfb8"],
+         sky=dict(day=("#7cc0f0", "#e0f2fb"), sunset=("#6a6cae", "#ffbf80"), night=("#0c1330", "#283463")),
+         ground=dict(day="#7caa4e", night="#2c4636"),
+         parts=[("far", country_far, "tile"), ("shrine", country_shrine, {"left": 5}),
+                ("farmhouse", country_farmhouse, {"at": 0.31}), ("poles", country_poles, {"right": 3})]),
     dict(key="lasvegas", title="Las Vegas", place=(36.17, -115.14), street="road", keepLeft=False,
          cars=["#ebe7de", "#d2453b", None, "#3b6fb6"],
          sky=dict(day=("#6fb3ec", "#f3e3c6"), sunset=("#5a4f9f", "#ff9b6b"), night=("#140f2e", "#3e2b5d")),

@@ -1,8 +1,8 @@
 // The building as a whole: its roof (crown), the shell of each floor around its room (storey), the
 // band of folded empty floors (emptyBand) and the lobby with the ground strip and the season's tree.
 // The styles and their colors are styles.js's; the shared pieces shell.js's; the roofs and lobbies
-// asia.js's (kapt, apartment, minka), west.js's (brownstone, terrace) and vegas.js's (hotel); the
-// rooms rooms.js's.
+// asia.js's (kapt, apartment, minka), west.js's (brownstone, terrace), vegas.js's (hotel) and
+// hanok.js's (hanok); the rooms rooms.js's.
 import { div } from "gpui-kit";
 import { rect, box } from "./pixel.js";
 import { SLAB, LOBBY_H, GROUND_H } from "./styles.js";
@@ -10,6 +10,7 @@ import { walls, band, bodyTexture, lintel, ledge, ground, tree, underStreet } fr
 import { crownKapt, crownApartment, crownMinka, lobbyKapt, lobbyApartment, lobbyMinka } from "./asia.js";
 import { crownBrownstone, crownTerrace, lobbyBrownstone, lobbyTerrace, facadeStorey } from "./west.js";
 import { crownHotel, lobbyHotel, facadeHotel } from "./vegas.js";
+import { crownHanok, lobbyHanok, facadeHanok } from "./hanok.js";
 import { frontDoor } from "./props.js";
 
 export { BUILDINGS, context } from "./styles.js";
@@ -18,7 +19,8 @@ export { plate } from "./shell.js";
 // The roof: { el, height, overlap }; overlap px of it stand in front of the town band. Below the band,
 // whatever the roof leaves open (a hipped roof's corners) shows the street carried on, not the sky.
 export function crown(ctx) {
-  const make = { apartment: crownApartment, minka: crownMinka, brownstone: crownBrownstone, terrace: crownTerrace, hotel: crownHotel }[ctx.key] ?? crownKapt;
+  const make = { apartment: crownApartment, minka: crownMinka, brownstone: crownBrownstone, terrace: crownTerrace, hotel: crownHotel,
+    hanok: crownHanok }[ctx.key] ?? crownKapt;
   const c = make(ctx);
   const { u } = ctx, top = c.overlap / u;
   const el = div().relative().w(ctx.W).h(c.height).flex_none()
@@ -38,7 +40,7 @@ export function storey(ctx, { id, roomCells, room, plateEl, onClick, onRight, ti
     .child(box(u, ctx.WL, L, ctx.IW, roomCells).overflow_hidden().child(room))
     .children(ledge(ctx, L + roomCells))
     .children(walls(ctx, 0, h))
-    .children((ctx.key === "hotel" ? facadeHotel : facadeStorey)(ctx, h, { index, lit, L, roomCells }))
+    .children(({ hotel: facadeHotel, hanok: facadeHanok }[ctx.key] ?? facadeStorey)(ctx, h, { index, lit, L, roomCells }))
     .child(div().absolute().left((ctx.WL + 2) * u).top((L * u - 15) / 2).child(plateEl))
     .when(Boolean(tip), (e) => e.tooltip(tip))
     .when(Boolean(onClick), (e) => e.cursor_pointer().on_click(onClick))
@@ -52,7 +54,7 @@ export function emptyBand(ctx, { id, plateEl, onClick, tip }) {
   const { u, p } = ctx;
   const BODY = 12, h = BODY + SLAB;
   const out = [band(ctx, 0, BODY, p.wall), ...bodyTexture(ctx, 0, BODY)];
-  if (ctx.key === "minka") out.push(band(ctx, 0, 1, p.wood), band(ctx, BODY - 2, 2, p.wood));
+  if (ctx.key === "minka" || ctx.key === "hanok") out.push(band(ctx, 0, 1, p.wood), band(ctx, BODY - 2, 2, p.wood));
   const n = Math.max(1, Math.floor((ctx.IW - 4) / 14));
   const gap = (ctx.IW - n * 10) / (n + 1);
   for (let i = 0; i < n; i++) {
@@ -70,7 +72,8 @@ export function emptyBand(ctx, { id, plateEl, onClick, tip }) {
 // town's things before the door (props.js), at the spots the lobby leaves for them.
 export function lobby(ctx) {
   const { u } = ctx;
-  const make = { apartment: lobbyApartment, minka: lobbyMinka, brownstone: lobbyBrownstone, terrace: lobbyTerrace, hotel: lobbyHotel }[ctx.key] ?? lobbyKapt;
+  const make = { apartment: lobbyApartment, minka: lobbyMinka, brownstone: lobbyBrownstone, terrace: lobbyTerrace, hotel: lobbyHotel,
+    hanok: lobbyHanok }[ctx.key] ?? lobbyKapt;
   const body = make(ctx);
   const h = LOBBY_H + GROUND_H;
   const el = div().relative().w(ctx.W).h(h * u).flex_none()

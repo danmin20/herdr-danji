@@ -23,7 +23,8 @@ import { hash } from "./pixel.js";
 
 // The building each town stands for (kapt for a town not listed).
 export const BUILDING_OF = {
-  seoul: "kapt", countryside: "minka", tokyo: "apartment", lasvegas: "hotel", newyork: "brownstone", london: "terrace",
+  seoul: "kapt", countryside: "minka", koreancountry: "hanok", tokyo: "apartment", lasvegas: "hotel", newyork: "brownstone",
+  london: "terrace",
 };
 const DEFAULTS = { town: "seoul", sky: "auto", season: "auto", showEmpty: false };
 const CHOICES = { town: () => TOWNS, sky: () => SKIES, season: () => SEASONS };

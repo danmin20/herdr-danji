@@ -38,7 +38,7 @@ export const facadeX = (ctx) => (ctx.style.facade === "left" ? 0 : ctx.cells - c
 export function lintel(ctx, y) {
   const { p, key } = ctx, h = ctx.lintel;
   const out = [band(ctx, y, h, p.wall), ...bodyTexture(ctx, y, h)];
-  if (key === "minka") out.push(band(ctx, y + h - 2, 2, p.wood), band(ctx, y, 1, p.wood));
+  if (key === "minka" || key === "hanok") out.push(band(ctx, y + h - 2, 2, p.wood), band(ctx, y, 1, p.wood));
   else if (key === "brownstone") out.push(band(ctx, y + h - 2, 2, p.stone), band(ctx, y + h - 0.5, 0.5, p.stoneDark));
   else if (key === "hotel") out.push(band(ctx, y + h - 1.5, 1.5, p.gold), band(ctx, y + h - 0.5, 0.5, p.goldDark));
   else out.push(band(ctx, y + h - 1, 1, p.wallLine));
@@ -65,12 +65,13 @@ export function plate(ctx, { id, text, sub, on, tip, maxW }) {
 // A soft round glow (lamps after dark).
 export const glow = (u, x, y, w, h, color, alpha) => rect(u, x, y, w, h, color).rounded(Math.min(w, h) * u / 2).opacity(alpha);
 
-// The ground strip at y: paving with joints (gravel for the old house), white in winter.
+// The ground strip at y: paving with joints (gravel for the old house, a packed-earth yard for the
+// hanok), white in winter.
 export function ground(ctx, y) {
   const { u, p, cells } = ctx;
   if (ctx.winter) return [rect(u, 0, y, cells, GROUND_H, SNOW), rect(u, 0, y + GROUND_H - 1, cells, 1, mix(SNOW, "#8aa0b8", 0.18))];
   const out = [rect(u, 0, y, cells, GROUND_H, p.ground), rect(u, 0, y, cells, 1, p.groundEdge)];
-  if (ctx.key === "minka") {
+  if (ctx.key === "minka" || ctx.key === "hanok") {
     for (let gx = 1; gx < cells; gx += 5) out.push(rect(u, gx, y + 2 + (gx % 3), 1, 1, p.gravelDot));
     return out;
   }

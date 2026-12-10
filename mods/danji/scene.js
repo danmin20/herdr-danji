@@ -1,6 +1,6 @@
 // The town band above the building: a stepped sky, the sun or the moon, clouds by day, the town's
-// skyline, and a street strip under it (a road with traffic, or rice fields with a farm truck) with
-// four street trees. Winter lays snow on the ground and the trees.
+// skyline, and a street strip under it (a road with traffic, or rice fields with a farm truck or a
+// tractor) with four street trees. Winter lays snow on the ground and the trees.
 //
 // Everything moves natively. The clouds are `loop`s. A car is a `transition` on one fresh element
 // per lap: drawn at its start, then given its end. One task starts laps and checks the sky once a
@@ -307,6 +307,19 @@ const VEHICLES = {
     "GDDKKKDDDDDDDDDDDKKKDDDG",
     "...KHK...........KHK....",
   ] },
+  // A farm tractor: the canopy on its frame, the big rear wheel, the hood with the exhaust, the small
+  // front wheel.
+  tractor: { speed: 7, light: 3, rows: [
+    ".GGGGGGG.....",
+    ".G.....G...E.",
+    ".G.....G...E.",
+    ".G..BBBBBBBBB",
+    "KKKKLLLLLLLLY",
+    "KKKKKBBBBBBBB",
+    "KKHHKKDDDKKKG",
+    "KKHHKK...KHK.",
+    ".KKKK....KKK.",
+  ] },
   truck: { speed: 10, light: 3, rows: [
     ".QQQQQQ.BBBB.",
     ".QQQQQQ.BWWWB",
@@ -337,7 +350,7 @@ function vehiclePalette(v, night) {
 export function createScene(cx, get) {
   const st = {
     u: 0, width: 0,
-    sky: { want: "", drawn: "", town: null, night: false, sunset: false, above: 0, laidOut: 0, kick: null },
+    sky: { above: 0, kick: null },
     resetKey: "", drawnKey: "",
     cars: [], laneAt: {}, seq: 0,
     checkAt: Date.now() + CHECK_EVERY,
@@ -358,13 +371,14 @@ export function createScene(cx, get) {
     const pick = Math.floor(Math.random() * 4);
     const color = town.cars?.[pick] ?? DEFAULT_CARS[pick];
     let kind;
-    if (lane === "farm") kind = "truck";
+    if (lane === "farm") kind = town.key === "koreancountry" && r < 0.4 ? "tractor" : "truck";
     else if (town.key === "london" && (isRed(color) || r < 0.2)) kind = "bus";
     else if (town.key === "london" && isDark(color)) kind = "cab";
     else if (town.key === "newyork" && isYellow(color)) kind = "taxi";
     else kind = ["sedan", "hatch", "van"][Math.floor(Math.random() * 3)];
     let body = color;
     if (kind === "bus") body = (town.cars ?? []).find((c) => c && isRed(c)) ?? "#c8262e";
+    if (kind === "tractor") body = "#d0492f";
     // Right-hand traffic: the near lane runs left to right, the far lane right to left.
     let dir = lane === "near" ? 1 : -1;
     if (town.keepLeft) dir = -dir;
@@ -430,34 +444,21 @@ export function createScene(cx, get) {
   }
   if (!checking()) cx.spawn((cx) => drive(cx));
 
-  // The far sky: stars, and the sun or the moon, in a view of its own. When the sidebar is taller
-  // than the building, the plain sky above the scene (`above` px) is sky too: the far sky covers it
-  // (more stars, the sun or the moon at its share of the height), so they stay spread over the whole
-  // sky instead of sliding down with the building.
+  // The far sky: stars, and the sun or the moon, drawn by skyLayer() with the rest of the sidebar.
+  // When the sidebar is taller than the building, the plain sky above the scene (`above` px) is sky
+  // too: the far sky covers it (more stars, the sun or the moon at its share of the height), so they
+  // stay spread over the whole sky instead of sliding down with the building.
   const sk = st.sky;
-  class FarSky extends View {
-    render() {
-      const u = st.u, width = st.width, above = sk.above;
-      sk.drawn = sk.want;
-      const layer = div().absolute().left(0).top(0).w(width).h(TOWN_H * u + above);
-      if (!sk.town || !u) return layer;
-      return layer.children(farSky(sk.town, u, Math.ceil(width / u), sk.night, sk.sunset, above));
-    }
-  }
-  const farView = cx.new(FarSky);
-  // A render can't redraw another view: it pokes this task, which sleeps with no timer until then.
+  // A new spare height is measured during layout, where nothing can be redrawn: it pokes this task,
+  // which sleeps with no timer until then and redraws the sidebar.
   const poke = () => { const k = sk.kick; sk.kick = null; if (k) k(); };
-  // A new spare height also redraws the sidebar: skyLayer's own size and colors follow it.
-  async function redrawSky(cx) {
+  async function relayout(cx) {
     for (;;) {
       await new Promise((res) => { sk.kick = res; });
-      const resized = sk.above !== sk.laidOut;
-      sk.laidOut = sk.above;
-      cx.notify(farView);
-      if (resized) cx.notify();
+      cx.notify();
     }
   }
-  if (!checking()) cx.spawn((cx) => redrawSky(cx));
+  if (!checking()) cx.spawn((cx) => relayout(cx));
   // above: the plain sky over the scene, in px (the sidebar's spare height).
   function setAbove(above) {
     const a = Math.max(0, Math.round(above));
@@ -479,7 +480,7 @@ export function createScene(cx, get) {
     for (let i = 0; i < bands; i++) {
       els.push(div().absolute().left(0).top(above + i * 2 * u).w(wc * u).h(2 * u).bg(mix(top, bottom, i / (bands - 1))));
     }
-    els.push(farView);
+    els.push(...farSky(town, u, wc, sky === "night", sky === "sunset", above));
     return div().id("danji-skylayer").absolute().left(0).top(0).w(width).h(above + TOWN_H * u).overflow_hidden().children(els);
   }
 
@@ -509,11 +510,6 @@ export function createScene(cx, get) {
     const els = [];
 
     // The sky itself (its colors, stars, the sun or the moon) is skyLayer(), behind the whole sidebar.
-    sk.town = town;
-    sk.night = night;
-    sk.sunset = sky === "sunset";
-    sk.want = `${town.key}|${sky}|${u}|${width}`;
-    if (sk.want !== sk.drawn) poke();
 
     // Two clouds drift to and fro by day.
     if (sky === "day") {

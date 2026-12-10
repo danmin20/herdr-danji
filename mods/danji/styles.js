@@ -1,10 +1,11 @@
-// The six building styles (Korean first, then by country): their walls, colors by day and night, and
+// The seven building styles (Korean first, then by country): their walls, colors by day and night, and
 // the measures shared by every drawing. Everything is in art cells (u px each). The building always
 // spans the block's full width, so its walls stay put and its rooms stretch.
 import { mix } from "./pixel.js";
 
 export const BUILDINGS = [
   { key: "kapt", title: "APT. (KR)" },
+  { key: "hanok", title: "Hanok (KR)" },
   { key: "apartment", title: "APT. (JP)" },
   { key: "minka", title: "Old House (JP)" },
   { key: "brownstone", title: "Brownstone (US)" },
@@ -50,6 +51,35 @@ export const STYLE = {
       curtain: "#f1c7b5", curtainLine: "#e0ad98", lampShade: "#fbf8f0",
     },
     lit: { number: "#ffe7a8", doorGlass: "#f6d99b", doorShine: "#fbe8bf", lamp: "#ffe08a", shut: "#f3d595", plate: "#fffaf0" },
+  },
+  hanok: {
+    // A Korean tiled house: a giwa roof with upturned eaves, white plaster between dark wood posts and
+    // beams, hanji lattice windows (the street front keeps one per floor on the right), a dressed
+    // stone base, a wooden gate. Rooms with hanji walls over a yellow ondol floor, a wooden railing.
+    walls: { left: [[1, "wood"], [3, "wall"], [1, "wood"]], right: [[1, "wood"], [14, "wall"], [1, "wood"]] },
+    facade: "right",
+    pad: 4,
+    ext: {
+      wall: "#f4efe3", wallLine: "#e3dbca", wood: "#5a3d2a", woodLight: "#7d5940",
+      slab: "#6e4b33", slabTop: "#94694a", slabShadow: "#3b281b",
+      frame: "#5a3d2a", plate: "#f7efdc", ink: "#3a2a1e", plateOn: "#2f5b4e", plateOnInk: "#ffffff",
+      tile: "#525965", tileLine: "#454b56", tileDark: "#353a44", tileLight: "#6a7280", ridge: "#30343c", ridgeTop: "#4a505b",
+      rafter: "#8a6446", rafterEnd: "#e6dcc6",
+      hanji: "#f6efd9", lattice: "#6b4a33",
+      doorWood: "#6e4a30", doorPlank: "#5c3d27", doorDark: "#3f2a1b", stud: "#c9a65a", taeRed: "#c8413a", taeBlue: "#2f5fa8",
+      stone: "#b2ab9c", stoneTop: "#cbc5b7", stoneLine: "#8f887b",
+      onggi: "#6a4129", onggiHi: "#8c5a3a", onggiDark: "#4a2c1b", onggiLid: "#5a3624",
+      kennel: "#a47a50", kennelRoof: "#6e4a30", dog: "#f3ece0", dogShade: "#d5c9b5", dogInk: "#3a2a1e",
+      shoe: "#ffffff", shoeShade: "#d9dde2",
+      ground: "#d8ccb0", groundLine: "#c2b594", groundEdge: "#e6dcc4", gravelDot: "#b8aa88",
+      shut: "#ece3cc", shutLine: "#6b4a33",
+    },
+    int: {
+      paper: "#f4ecd6", paperLine: "#e6dcc0", ceiling: "#dcc9a6", base: "#6e4b33", beam: "#6e4b33",
+      floor: "#e0b456", floorLine: "#c49a3f", floorTop: "#eccb78", sill: "#6e4b33", winFrame: "#6e4b33",
+      hanjiIn: "#f8f1dd", latticeIn: "#8b6748", lampShade: "#f7efd9",
+    },
+    lit: { plate: "#fff8e6", shut: "#f1d39a" },
   },
   apartment: {
     // Warm orange tiles (a Japanese "mansion") with pale ledges, metal balcony bars with an AC unit and

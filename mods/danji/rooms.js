@@ -54,6 +54,7 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
   if (ctx.key === "kapt") back.push(rect(u, 0, 2, ctx.IW, 0.5, p.paperLine));
   if (ctx.key === "apartment") back.push(rect(u, 0, 3, ctx.IW, 1, p.paperLine));
   if (ctx.key === "minka") back.push(rect(u, 0, 5, ctx.IW, 2, p.beam));
+  if (ctx.key === "hanok") back.push(rect(u, 0, 1, ctx.IW, 1.5, p.beam), rect(u, 0, 2.5, ctx.IW, 0.5, p.paperLine)); // a wooden beam
   if (ctx.key === "terrace") {
     // Soft striped paper under a white picture rail.
     for (let x = 2; x < ctx.IW; x += 4) back.push(rect(u, x, 1, 1.5, H - 1, p.paperLine));
@@ -104,12 +105,17 @@ export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry })
 
 export const roomCells = (ctx, count, quiet) => (quiet ? 1 : roomRows(count, Math.floor(ctx.IW), ctx.pad)) * ROW_H;
 
-// The floor along the bottom of a row: its front edge, boards (tatami in the old house), baseboard.
+// The floor along the bottom of a row: its front edge, boards (tatami in the old house, oiled
+// jangpan paper over the ondol in the hanok, browned by the fire at one end), baseboard.
 function floorStrip(ctx, y) {
   const { u, p } = ctx;
   const out = [rect(u, 0, y - 1, ctx.IW, 1, p.base), rect(u, 0, y, ctx.IW, 3, p.floor), rect(u, 0, y, ctx.IW, 1, p.floorTop)];
   if (ctx.key === "minka") {
     for (let x = 14; x < ctx.IW; x += 18) out.push(rect(u, x, y, 1, 3, p.tatamiEdge));
+  } else if (ctx.key === "hanok") {
+    out.push(rect(u, 0, y, 7, 3, mix(p.floor, "#8a5520", 0.22)));
+    for (let x = 7; x < ctx.IW; x += 7) out.push(rect(u, x, y, 0.5, 3, p.floorLine));
+    out.push(rect(u, 0, y + 1.5, ctx.IW, 0.5, p.floorLine).opacity(0.6));
   } else if (ctx.key === "hotel") {
     // Casino carpet: gold dots in a diamond lattice.
     for (let x = 1; x < ctx.IW; x += 4) out.push(rect(u, x, y + 1, 0.5, 0.5, p.carpetDot), rect(u, x + 2, y + 2, 0.5, 0.5, p.carpetDot));
@@ -119,9 +125,17 @@ function floorStrip(ctx, y) {
   return out;
 }
 
-// The window on the back wall, 17 x 12 cells at (x, y), with the town's sky in it.
+// The window on the back wall, 17 x 12 cells at (x, y), with the town's sky in it (in the hanok, a
+// closed hanji lattice window instead).
 function windowOnWall(ctx, x, y) {
   const { u, p, time } = ctx;
+  if (ctx.key === "hanok") {
+    const out = [rect(u, x, y, 17, 12, p.winFrame), rect(u, x + 1, y + 1, 15, 10, p.hanjiIn)];
+    for (let bx = x + 2.5; bx < x + 16; bx += 2) out.push(rect(u, bx, y + 1, 0.5, 10, p.latticeIn));
+    for (const by of [y + 2, y + 3, y + 5.5, y + 6.5, y + 9, y + 10]) out.push(rect(u, x + 1, by - 0.25, 15, 0.5, p.latticeIn));
+    out.push(rect(u, x + 8, y + 1, 1, 10, p.winFrame), rect(u, x - 1, y + 12, 19, 1, p.sill));
+    return out;
+  }
   const sky = ctx.town?.sky?.[time] ?? ctx.town?.sky?.day ?? ["#8cc4ec", "#d4ecfa"];
   const [top, bottom] = sky;
   const frame = ctx.key === "minka" ? p.beam : p.winFrame ?? "#ffffff";
@@ -152,7 +166,7 @@ function windowOnWall(ctx, x, y) {
 }
 
 // What stands in front of the room at the facade line: the glass rail (KR), the balcony bars with the
-// AC unit and the laundry (JP), the shoji (old house).
+// AC unit and the laundry (JP), the shoji (old house), the maru's low wooden railing (hanok).
 function frontOf(ctx, H, laundry) {
   const { u, p } = ctx, IW = ctx.IW;
   const out = [];
@@ -171,6 +185,11 @@ function frontOf(ctx, H, laundry) {
     }
     out.push(rect(u, 0, H - 9, IW, 1, p.barTop));
     for (let x = 1; x < IW; x += 3) out.push(rect(u, x, H - 8, 1, 8, p.bars).opacity(0.9));
+  } else if (ctx.key === "hanok") {
+    out.push(rect(u, 0, H - 6, IW, 1, p.woodLight), rect(u, 0, H - 5, IW, 0.5, p.wood), rect(u, 0, H - 3.5, IW, 0.5, p.wood));
+    for (let x = 1.5; x < IW; x += 3) out.push(rect(u, x, H - 4.5, 0.5, 1, p.wood));
+    for (let x = 0; x < IW; x += 24) out.push(rect(u, x, H - 7, 1.5, 4, p.wood));
+    out.push(rect(u, IW - 1.5, H - 7, 1.5, 4, p.wood));
   } else if (ctx.key === "minka") {
     // Half-open shoji at both ends: a lattice of paper panes over a low wooden panel.
     for (const sx of [0, IW - 8]) {
