@@ -4,7 +4,8 @@ A Herdr layout whose sidebar is a pixel-art apartment building standing in a tow
 floor, and its coding agents live there as small residents who work at desks, raise a red "!" when
 they need you, celebrate when done and sleep in bed when idle. The top floor is the office of an
 always-on Claude Code secretary that you can talk to, feed, dress and put to bed. The town (Seoul,
-the Korean and Japanese countryside, Tokyo, Las Vegas, New York, London) picks the building and the
+the Korean and Japanese countryside, Jeju, Tokyo, Hong Kong, Las Vegas, New York, London, Paris,
+Prague, Santorini, Reykjavik) picks the building and the
 office's furniture. The sky follows the town's real sunrise and sunset, and the season follows the
 date. On the right are a GitHub PR panel and a Jira panel. The bottom row holds a model and effort bar
 for the focused Claude session and a Claude plan usage meter. Cmd-T opens a small "New tab" chooser.
@@ -69,6 +70,12 @@ keep their size and the rooms stretch.
      | Las Vegas | A tower, a hotel, the sign, a pyramid |
      | New York | The Empire State, the Chrysler, a bridge, Liberty |
      | London | Big Ben, the Shard, Tower Bridge, the Eye |
+     | Jeju | Hallasan with two palms, a thatched stone house with tangerine trees and a jeongnang gate, a dol hareubang, Seongsan Ilchulbong; oreum, fields and stone walls in the far row |
+     | Hong Kong | The Bank of China Tower, two tenement blocks with neon signs, IFC2, a junk with red sails; Victoria Peak behind the towers |
+     | Paris | A café and a Morris column, the Eiffel Tower (gold at night), the Arc de Triomphe, Sacré-Cœur; Haussmann rows in the far row |
+     | Prague | The castle and St. Vitus, a tram, Charles Bridge, Týn Church, the Old Town Hall's astronomical clock |
+     | Santorini | A windmill, a white village on the cliff, a blue-domed church; the caldera and the sea in the far row |
+     | Reykjavik | Tin houses, Hallgrímskirkja, Harpa, the Sun Voyager and a lighthouse; Esja across the bay; an aurora at night |
 
    - Day and night versions of each part. At night, windows light up here and there.
    - Two clouds (26x7 cells) drift to and fro by day.
@@ -76,8 +83,8 @@ keep their size and the rooms stretch.
      - A sidewalk with joints, a curb, asphalt with dashes (yellow `#f0c446`, or white `#f2f2ec`
        where traffic keeps left), and a near curb.
      - Traffic in two lanes: sedans, hatchbacks and vans; London red buses and black cabs; New York
-       yellow taxis.
-     - Tokyo and London keep left. Cars show headlight beams at night.
+       yellow taxis; Hong Kong red taxis.
+     - Tokyo, Hong Kong and London keep left. Cars show headlight beams at night.
    - Countryside towns: rice paddies and a dirt lane, with a farm truck, or in Korea sometimes a red
      tractor.
    - Four street trees, placed to hide the landmarks least: pink blossom in spring, green in summer,
@@ -243,8 +250,8 @@ little body holding a clipboard.
 
 - **Choices menu** (the town chip, or the palette's "Danji: Town, sky and season"): a 300px popup in
   two columns, with radio items 24px tall.
-  - Left column, Town: Seoul, Countryside (KR), Tokyo, Countryside (JP), Las Vegas, New York,
-    London.
+  - Left column, Town: Seoul, Countryside (KR), Jeju, Tokyo, Countryside (JP), Hong Kong, Las Vegas,
+    New York, London, Paris, Prague, Santorini, Reykjavik.
   - Right column: Sky (Auto, Day, Sunset, Night) and Season (Auto, Spring, Summer, Autumn, Winter).
 - **Floor menu** (right-click a floor): a 196px popup with rows 26px tall:
   - Rename session (only when a resident was right-clicked)
@@ -567,13 +574,14 @@ The building block, plus its own popups (opened with `openOverlay` and told apar
   | `main.js` | the block, `BUILDING_OF`, commands |
   | `towns.js` | written by `tools/towns.py` |
   | `scene.js` | town band, sky layer, cars, trees, sun math |
-  | `styles.js` | the seven styles' wall bands and day, night and lit colors |
+  | `styles.js` | the thirteen styles' wall bands and day, night and lit colors |
   | `shell.js` | walls, lintel, ledge, plate, ground, tree |
   | `building.js` | crown, storey, empty band, lobby |
   | `asia.js` | kapt, apartment, minka |
   | `hanok.js` | hanok |
   | `west.js` | brownstone, terrace |
   | `vegas.js` | hotel |
+  | `jeju.js`, `tonglau.js`, `haussmann.js`, `burgher.js`, `cycladic.js`, `tinhouse.js` | one style each: Jeju stone house, Hong Kong tong lau, Paris Haussmann, Prague burgher house, Santorini Cycladic house, Reykjavik tin house |
   | `props.js` | vending machines, bikes, recycling corner, `frontDoor` |
   | `rooms.js` | rooms, desks, beds |
   | `residents.js` | written by `tools/residents.py` |
@@ -584,7 +592,8 @@ The building block, plus its own popups (opened with `openOverlay` and told apar
   | `mod-name.js` | `MOD = "danji"` |
 
 - **`BUILDING_OF`**: seoul → kapt, koreancountry → hanok, tokyo → apartment, countryside → minka,
-  lasvegas → hotel, newyork → brownstone, london → terrace.
+  lasvegas → hotel, newyork → brownstone, london → terrace, jeju → jeju, hongkong → tonglau,
+  paris → haussmann, prague → burgher, santorini → cycladic, reykjavik → tinhouse.
 - **Town data** (`towns.js`): key, title, `place` [lat, lon], street (`road` or `fields`),
   `keepLeft`, car colors, sky, ground and parts. Sky colors, as [top, bottom] for day, sunset and
   night:
@@ -598,6 +607,12 @@ The building block, plus its own popups (opened with `openOverlay` and told apar
   | Las Vegas (`lasvegas`) | 36.17, -115.14 | `#6fb3ec`, `#f3e3c6` | `#5a4f9f`, `#ff9b6b` | `#140f2e`, `#3e2b5d` |
   | New York (`newyork`) | 40.71, -74.01 | `#8abbe0`, `#dde8f0` | `#5c6aa6`, `#f7b27e` | `#111a33`, `#33395e` |
   | London (`london`) | 51.51, -0.13 | `#8fb2d4`, `#d6e2ec` | `#6a6c9e`, `#f0b090` | `#141a30`, `#323a58` |
+  | Jeju (`jeju`) | 33.5, 126.53 | `#7cc0ee`, `#dff1fb` | `#6168ad`, `#ffb684` | `#0d1533`, `#2a3768` |
+  | Hong Kong (`hongkong`) | 22.28, 114.16 | `#8cc0e4`, `#e2edf2` | `#5e5ca6`, `#ffa98a` | `#0f1433`, `#3b2f62` |
+  | Paris (`paris`) | 48.86, 2.35 | `#8fbde6`, `#e3edf5` | `#62649e`, `#f8b48e` | `#121935`, `#36365e` |
+  | Prague (`prague`) | 50.09, 14.42 | `#8dbce6`, `#e0ebf2` | `#5f64a8`, `#f6b08a` | `#121933`, `#33385e` |
+  | Santorini (`santorini`) | 36.42, 25.43 | `#5fa8ea`, `#dcefff` | `#41358a`, `#ff7e45` | `#0d1638`, `#2c3470` |
+  | Reykjavik (`reykjavik`) | 64.15, -21.94 | `#9cc3df`, `#e4eef4` | `#5f6aa4`, `#f5b38e` | `#0b1230`, `#23315e` |
 
 - **Sky layer**: `createScene` returns `{render, height, setAbove, skyLayer}`.
   - The body's content column has `min_h` equal to the block's height, so the building sits at the
