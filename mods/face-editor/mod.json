@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Secretary face",
+  "overlay": { "kind": "dialog", "width": 640, "height": 510 },
+  "palette": [
+    { "title": "Secretary: edit face", "command": "mod.open", "args": { "name": "face-editor" }, "words": "secretary face pixel paint dot editor 비서 얼굴 그림판 도트 픽셀" }
+  ]
+}

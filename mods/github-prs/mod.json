@@ -1,0 +1,14 @@
+{
+  "place": "none",
+  "title": "Pull Requests",
+  "palette": [
+    {
+      "title": "Show or hide the PR panel",
+      "command": "layout.toggle",
+      "args": {
+        "id": "prs"
+      },
+      "words": "github pull request pr review 리뷰 panel 패널"
+    }
+  ]
+}

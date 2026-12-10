@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "title": "Model presets",
+  "overlay": { "kind": "dialog", "width": 460, "height": 384 },
+  "palette": [
+    { "title": "Model presets", "command": "mod.open", "args": { "name": "model-presets" }, "words": "model effort preset claude sonnet opus 모델 추론 프리셋" },
+    { "title": "New Claude session: Quick (sonnet · medium)", "command": "tab.new", "args": { "argv": ["claude", "--model", "sonnet", "--effort", "medium"] }, "words": "model preset quick 모델 프리셋" },
+    { "title": "New Claude session: Balanced (opus · medium)", "command": "tab.new", "args": { "argv": ["claude", "--model", "opus", "--effort", "medium"] }, "words": "model preset balanced 모델 프리셋" },
+    { "title": "New Claude session: Deep (opus · high)", "command": "tab.new", "args": { "argv": ["claude", "--model", "opus", "--effort", "high"] }, "words": "model preset deep 모델 프리셋" },
+    { "title": "New Claude session: Max (opus · xhigh)", "command": "tab.new", "args": { "argv": ["claude", "--model", "opus", "--effort", "xhigh"] }, "words": "model preset max 모델 프리셋" }
+  ]
+}

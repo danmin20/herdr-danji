@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Jira",
+  "palette": [
+    { "title": "Show or hide the Jira panel", "command": "layout.toggle", "args": { "id": "jira" }, "words": "jira issue panel 지라 이슈 티켓 패널" }
+  ]
+}
