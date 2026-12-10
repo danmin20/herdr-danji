@@ -8,7 +8,8 @@
 #
 # 하는 일
 #   1. mods/*를 ~/.config/herdr-app/mods/로 복사합니다. 같은 이름의 폴더가 있고 내용이 다르면 먼저
-#      backups/에 옮겨 둡니다. 그 자리의 face.json(비서 얼굴 편집)과 .draft.json은 그대로 둡니다.
+#      backups/에 옮겨 둡니다. 그 자리의 face.json(비서 얼굴 편집), look.json(비서 기본 얼굴)과
+#      .draft.json은 그대로 둡니다.
 #   2. layouts/danji.json과 미리보기를 layouts/에 복사합니다(다르면 마찬가지로 백업).
 #   3. keys.json의 단축키(Cmd-T = 새 탭 선택 창)를 내 keys.json에 더합니다. 이미 다른 일에 쓰이는
 #      키는 물어보고 바꿉니다.
@@ -25,7 +26,7 @@ for a in "$@"; do
     --switch) switch=1 ;;
     --yes|-y) yes=1 ;;
     --dry-run|-n) dry=1 ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "알 수 없는 옵션: $a (--help)" >&2; exit 2 ;;
   esac
 done
@@ -60,8 +61,9 @@ for src in "$here"/mods/*/; do
   dst="$home/mods/$name"
   set -- -a --exclude '*.d.ts' --exclude jsconfig.json --exclude __pycache__ --exclude .DS_Store --exclude .draft.json
   if [ -d "$dst" ]; then
-    # 이미 받은 사람의 얼굴 편집은 덮어쓰지 않음
+    # 이미 받은 사람의 얼굴 편집(face.json)과 고른 기본 얼굴(look.json)은 덮어쓰지 않음
     [ -f "$dst/sprites/face.json" ] && set -- "$@" --exclude sprites/face.json
+    [ -f "$dst/sprites/look.json" ] && set -- "$@" --exclude sprites/look.json
     if [ -z "$(rsync -n -i --delete "$@" "$src" "$dst/" | grep -v '^\.' || true)" ]; then
       echo "  $name: 이미 최신"
       continue
@@ -74,6 +76,21 @@ for src in "$here"/mods/*/; do
   run mkdir -p "$dst"
   run rsync "$@" --delete "$src" "$dst/"
 done
+
+# 고른 기본 얼굴(look.json)이나 얼굴 편집(face.json)이 있으면 비서 그림을 그것으로 다시 그림
+# (위에서 복사한 그림은 기본 얼굴 그대로라서)
+sprites="$home/mods/assistant/sprites"
+if [ -f "$sprites/secretary.py" ] && { [ -f "$sprites/look.json" ] || [ -f "$sprites/face.json" ]; }; then
+  if ! command -v python3 >/dev/null; then
+    echo "  비서 그림: python3이 없어 다시 그리지 못했습니다."
+  elif [ $dry = 1 ]; then
+    echo "  (dry-run) cd $sprites && python3 secretary.py"
+  elif (cd "$sprites" && python3 secretary.py >/dev/null 2>&1); then
+    echo "  비서 그림: 고른 얼굴로 다시 그림"
+  else
+    echo "  비서 그림: 다시 그리기 실패 (cd $sprites && python3 secretary.py)"
+  fi
+fi
 
 # 2. layout
 echo "레이아웃:"

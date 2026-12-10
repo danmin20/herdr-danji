@@ -9,6 +9,10 @@
 // The edits: sprites/face.json = {"all": {"x,y": "#RRGGBB" | ""}, "idle": {...}, "working", "blocked",
 // "eat", "sleep"}; "" erases, only changed cells are kept. "all" goes on the four awake poses (not
 // sleep), then each pose's own layer; secretary.py applies them the same way when it draws.
+// The base face: sprites/look.json = {"face": "man" | "woman" | "cat" | "dog"} (missing or invalid:
+// "man"). secretary.py draws every outfit and pose with it and names it in secretary.json ("face", and
+// the choices in "faces"); picking one here writes look.json and runs secretary.py. The edits above go
+// on top of whichever face it is.
 // Unsaved edits are kept in .draft.json beside this file (hidden: no reload), so a click outside the
 // dialog loses nothing; Save clears it.
 //
@@ -25,14 +29,18 @@ const MINI = 3;   // px per cell in the pose strip
 const OUTFITS = ["suit", "hoodie", "cardigan", "tee", "pajamas"];
 const POSES = ["idle", "working", "blocked", "eat", "sleep"];
 const LAYERS = ["all", ...POSES];
+// The base faces, until secretary.json lists them ("faces": [[key, title], ...]).
+const FACES = [["man", "Man"], ["woman", "Woman"], ["cat", "Cat"], ["dog", "Dog"]];
 const LABEL = { all: "All poses", idle: "Idle", working: "Working", blocked: "Needs you", eat: "Eating", sleep: "Asleep" };
 const awake = (pose) => pose !== "sleep";
 
-// The sprite's own face colors by palette letter; the hex values are only used until secretary.json exists.
+// The sprite's own face colors by palette letter (secretary.json "palette" has the base face's own);
+// the hex values are only used until secretary.json exists. "o" is fur on a cat or dog.
 const FACE = [
-  ["o", "Skin", "#F2B48C"], ["k", "Glasses frame", "#2B2D36"], ["l", "Lens", "#EAF2FF"],
-  ["e", "Eye", "#111111"], ["y", "Blush", "#EF8F7C"], ["m", "Mouth", "#8E3B26"],
+  ["o", "Skin", "#F7C6A3"], ["h", "Hair", "#4A3426"], ["e", "Eye", "#3A2A33"],
+  ["x", "Shine", "#FFFFFF"], ["y", "Blush", "#F59A9A"], ["m", "Mouth", "#9A4A3A"],
 ];
+const FURRY = new Set(["cat", "dog"]);
 const EXTRAS = [
   ["Black", "#1C1C22"], ["Dark brown", "#4A2E1F"], ["Brown", "#8B5A2B"], ["Blond", "#E8C468"], ["Gray", "#8E939C"],
   ["White", "#FFFFFF"], ["Red", "#D7263D"], ["Pink", "#F29BBF"], ["Blue", "#3E6FD8"], ["Green", "#3FA34D"],
@@ -132,6 +140,9 @@ export default class FaceEditor extends View {
     this.stroke = null;
     this.status = "";
     this.busy = false;
+    this.look = "man";     // the base face (secretary.json "face", else look.json)
+    this.lookText = null;  // look.json as last read or written
+    this.lookBusy = false;
     this.handle = cx.focus_handle();
     this.handle.focus();
     if (checking()) return;
@@ -140,10 +151,34 @@ export default class FaceEditor extends View {
 
   spritesDir() { return `${appHome()}/${SPRITES}`; }
   facePath() { return `${this.spritesDir()}/face.json`; }
+  lookPath() { return `${this.spritesDir()}/look.json`; }
   draftPath() { return `${appHome()}/mods/face-editor/.draft.json`; }
 
   async load() {
+    await this.loadBase();
+    this.lookText = await readTextFile(this.lookPath()).catch(() => null);
+    this.look = this.lookOf(this.spec?.face) ?? this.lookOf(this.parseLook(this.lookText)) ?? "man";
+    [this.colorName, this.color] = this.swatches()[0];
+    const text = await readTextFile(this.facePath()).catch(() => null);
+    const saved = text == null ? emptyFace() : parseFace(text);
+    if (!saved) this.status = "face.json could not be read; Save replaces it.";
+    this.savedText = text;
+    this.face = saved ?? emptyFace();
+    this.savedCanon = faceText(this.face);
+    this.draftText = await readTextFile(this.draftPath()).catch(() => null);
+    const draft = parseFace(this.draftText);
+    if (draft && faceText(draft) !== this.savedCanon) {
+      this.face = draft;
+      this.status = "Unsaved edits restored.";
+    }
+    this.loaded = true;
+  }
+
+  // What the edits paint over: secretary.json, else the drawn SVGs. Again after secretary.py runs.
+  async loadBase() {
     const dir = this.spritesDir();
+    this.spec = null;
+    this.svg = null;
     try {
       const s = JSON.parse((await readTextFile(`${dir}/secretary.json`)) ?? "null");
       if (s && s.poses && s.palette) this.spec = s;
@@ -159,19 +194,65 @@ export default class FaceEditor extends View {
       this.svg = svg;
     }
     this.cache = {};
-    const text = await readTextFile(this.facePath()).catch(() => null);
-    const saved = text == null ? emptyFace() : parseFace(text);
-    if (!saved) this.status = "face.json could not be read; Save replaces it.";
-    this.savedText = text;
-    this.face = saved ?? emptyFace();
-    this.savedCanon = faceText(this.face);
-    this.draftText = await readTextFile(this.draftPath()).catch(() => null);
-    const draft = parseFace(this.draftText);
-    if (draft && faceText(draft) !== this.savedCanon) {
-      this.face = draft;
-      this.status = "Unsaved edits restored.";
+  }
+
+  // The base faces secretary.py offers: [[key, title], ...].
+  faces() {
+    const f = this.spec?.faces;
+    const ok = Array.isArray(f) && f.length && f.every((p) => Array.isArray(p) && typeof p[0] === "string" && typeof p[1] === "string");
+    return ok ? f : FACES;
+  }
+
+  lookOf(key) { return this.faces().some(([k]) => k === key) ? key : null; }
+
+  parseLook(text) {
+    try { return JSON.parse(text ?? "null")?.face ?? null; } catch { return null; }
+  }
+
+  // Writes look.json, redraws with secretary.py and reloads the base. Unsaved strokes stay: they are
+  // cell edits and go on the new face the same way.
+  pickLook(key, cx) {
+    if (this.busy || this.lookBusy || !this.loaded || key === this.look) return;
+    const title = this.faces().find(([k]) => k === key)?.[1] ?? key;
+    this.lookBusy = true;
+    this.status = `Drawing the ${title.toLowerCase()} face…`;
+    cx.notify();
+    cx.spawn(async (cx) => {
+      this.status = await this.writeLook(key, title);
+      this.lookBusy = false;
+      cx.notify();
+    });
+  }
+
+  async writeLook(key, title) {
+    const text = JSON.stringify({ face: key }) + "\n";
+    try {
+      await writeTextFile(this.lookPath(), text, this.lookText);
+    } catch {
+      // Changed on disk since it was read: take what is there and try once more.
+      this.lookText = await readTextFile(this.lookPath()).catch(() => null);
+      try {
+        await writeTextFile(this.lookPath(), text, this.lookText);
+      } catch (e) {
+        return `look.json could not be written: ${e?.message ?? e}`;
+      }
     }
-    this.loaded = true;
+    this.lookText = text;
+    // A face color in hand becomes the same color of the new face (its skin or fur, and so on).
+    const i = this.swatches().findIndex(([n, h, kind]) => kind === "face" && n === this.colorName && h === this.color);
+    this.look = key;
+    let msg;
+    try {
+      const r = await exec("python3", ["secretary.py"], { cwd: this.spritesDir(), timeout: 60000 });
+      const err = (r.stderr || r.stdout).trim().split("\n").pop();
+      msg = r.code === 0 ? `Base face: ${title}. The secretary is redrawn.` : `Base face: ${title}, but secretary.py failed: ${err}`;
+    } catch (e) {
+      return `Base face: ${title}, but secretary.py did not run: ${e?.message ?? e}`;
+    }
+    await this.loadBase();
+    if (i >= 0) [this.colorName, this.color] = this.swatches()[i];
+    if (msg.endsWith("redrawn.") && this.dirty()) msg += " Unsaved edits still apply; Save keeps them.";
+    return msg;
   }
 
   outfit() {
@@ -312,7 +393,7 @@ export default class FaceEditor extends View {
   swatches() {
     const pal = this.spec?.palette ?? {};
     return [
-      ...FACE.map(([letter, name, hex]) => [name, norm(pal[letter]) ?? hex, "face"]),
+      ...FACE.map(([letter, name, hex]) => [letter === "o" && FURRY.has(this.look) ? "Fur" : name, norm(pal[letter]) ?? hex, "face"]),
       ...EXTRAS.map(([name, hex]) => [name, hex, "extra"]),
     ];
   }
@@ -346,7 +427,7 @@ export default class FaceEditor extends View {
   }
 
   save(cx) {
-    if (this.busy || !this.loaded || !this.dirty()) return;
+    if (this.busy || this.lookBusy || !this.loaded || !this.dirty()) return;
     this.busy = true;
     this.status = "Saving…";
     cx.notify();
@@ -460,6 +541,26 @@ export default class FaceEditor extends View {
       .child(label);
   }
 
+  // Base face: one segmented row, the current face selected.
+  lookRow(t) {
+    const enabled = this.loaded && !this.busy && !this.lookBusy;
+    const faces = this.faces();
+    return h_flex().gap(6).flex_none().items_center()
+      .child(div().text_size(11).text_color(t.dim).child("Base face"))
+      .child(h_flex().flex_none().rounded(6).border(1).border_color(t.input).overflow_hidden()
+        .when(!enabled, (el) => el.opacity(0.5))
+        .children(faces.map(([key, title], i) => {
+          const on = key === this.look;
+          return div().id(`look-${key}`).h(22).px(9).flex_none().flex().items_center().text_size(11.5)
+            .when(i > 0, (el) => el.border_l(1).border_color(t.input))
+            .bg(on ? t.selected : t.raised).text_color(on ? t.foreground : t.muted)
+            .when(on, (el) => el.font_semibold())
+            .when(enabled && !on, (el) => el.cursor_pointer().hover((s) => s.bg(t.hover))
+              .on_click((_e, cx) => this.pickLook(key, cx)))
+            .child(title);
+        })));
+  }
+
   render(cx) {
     const t = theme();
     const sw = this.swatches();
@@ -530,6 +631,8 @@ export default class FaceEditor extends View {
       .on_window_mouse_up("left", (_e, cx) => { if (this.end()) cx.notify(); })
       .child(h_flex().items_center()
         .child(div().flex_1().text_size(15).font_semibold().child("Secretary face"))
+        .child(this.lookRow(t))
+        .child(div().w(14).flex_none())
         .child(div().text_size(11).text_color(t.dim).child(`Outfit: ${outfit} · Esc`)))
       .child(h_flex().gap(5).children(LAYERS.map(tab)))
       .child(h_flex().gap(16).items_start()
@@ -543,6 +646,6 @@ export default class FaceEditor extends View {
           .child(this.loaded ? status : "Loading…"))
         .when(dirty, (el) => el.child(this.button(t, "revert", "Revert", { onClick: () => this.revert() })))
         .child(this.button(t, "close", "Close", { onClick: () => this.close() }))
-        .child(this.button(t, "save", this.busy ? "Saving…" : "Save", { primary: true, enabled: dirty && !this.busy && this.loaded, onClick: (cx) => this.save(cx) })));
+        .child(this.button(t, "save", this.busy ? "Saving…" : "Save", { primary: true, enabled: dirty && !this.busy && !this.lookBusy && this.loaded, onClick: (cx) => this.save(cx) })));
   }
 }

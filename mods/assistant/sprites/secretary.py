@@ -1,17 +1,28 @@
 #!/usr/bin/env python3
 """Draws the 비서 sprites (secretary-<outfit>-<idle|working|blocked|eat|sleep>.svg) from text grids.
 Run: python3 secretary.py   (writes next to this file). 24x18 cells, width/height 8x the viewBox
-(Herdr rasterizes at that size; smaller art comes out blurred)."""
+(Herdr rasterizes at that size; smaller art comes out blurred).
+
+The secretary is a small, simple chibi: a big head with dot eyes and pink cheeks over a little body
+in the outfit. Its base face is one of FACES (man, woman, cat, dog), picked in look.json
+({"face": "<key>"}, written by the face editor); no look.json: man. The poses change only the eyes, the
+mouth and the hands, at the same cells for every face, so the person's edits (face.json) line up on
+any of them."""
 import os
 
 PALETTE = {
-    "o": "#F2B48C",  # face and hands (apricot)
+    "o": "#F7C6A3",  # face and hands (peach); a cat's or dog's fur (each face sets its own)
     "p": "#2E3A5C",  # trousers (each outfit sets its own)
-        "k": "#2B2D36",  # glasses frame
-    "l": "#EAF2FF",  # lens
-    "e": "#111111",  # eye
-    "y": "#EF8F7C",  # blush
-    "m": "#8E3B26",  # mouth
+    "k": "#2B2D36",  # pen tip
+    "e": "#3A2A33",  # eye
+    "l": "#EAF2FF",  # (unused: the old glasses' lenses; the face editor still lists it)
+    "x": "#FFFFFF",  # white (free for the face editor: a shine in an eye)
+    "y": "#F59A9A",  # blush
+    "m": "#9A4A3A",  # mouth
+    "h": "#4A3426",  # hair
+    "I": "#F4A6B4",  # inside the ears
+    "N": "#3A2A2A",  # nose
+    "D": "#8A5A3A",  # a dog's ears
     "w": "#F7F7F2",  # shirt
     "n": "#2E3A5C",  # navy blazer
     "t": "#C8453B",  # tie
@@ -27,26 +38,114 @@ PALETTE = {
 }
 
 W, H = 24, 18
-BASE = [
-    "........................",  # 0
-    "........................",  # 1
-    "......oooooooooooo......",  # 2  round head (no hair)
-    ".....oooooooooooooo.....",  # 3
-    ".....okkkkkookkkkko.....",  # 4  glasses: thin frames, wide clear lenses
-    ".....kklelkkkklelkk.....",  # 5  temples out to the sides, bridge
-    ".....oklelkooklelko.....",  # 6
-    ".....okkkkkookkkkko..c..",  # 7  clip
-    ".....ooyoomoomooyoobcccb",  # 8  smile, blush
-    "......oooooooooooo.bPPPb",  # 9  round chin
-    ".....nnnnwwwwwwnnnnbLLPb",  # 10 collar
-    "...nnnnnnnwttwnnnnnbPPPb",  # 11 tie
-    "...onnnnnnnttnnnnnnoLLLb",  # 12 hands
-    ".....nnnnnnttnnnnnnbPPPb",  # 13
-    ".....nnnnnnnnnnnnnnbLPPb",  # 14
-    "........pp....pp...bbbbb",  # 15 two legs
+
+# The body under every face (rows 10-17): collar, tie, hands, the clipboard on the right, legs, shoes.
+BODY = [
+    ".....nnnnwwwwwwnnnn..c..",  # 10 collar, the clip
+    "...nnnnnnnwttwnnnnnbcccb",  # 11 tie
+    "...onnnnnnnttnnnnnnoPLPb",  # 12 hands
+    ".....nnnnnnttnnnnnnbLLPb",  # 13
+    "......nnnnnnnnnnnn.bPPPb",  # 14
+    "........pp....pp...bbbbb",  # 15 two little legs
     "........pp....pp........",  # 16
     ".......sss....sss.......",  # 17 shoes
 ]
+
+# The heads (rows 0-9), kept simple: a shape of hair (or ears), dot eyes, pink cheeks, a small mouth.
+# Eyes and mouth are left as the face's own color; poses draw them. extra: cells drawn beside the body
+# (long hair falling past the collar).
+FACES = {
+    "man": {
+        "title": "Man",
+        "rows": [
+            "........................",  # 0
+            "......hhhhhhhhhhhh......",  # 1  short hair
+            ".....hhhhhhhhhhhhhh.....",  # 2
+            ".....hhhhhhhhhhhhhh.....",  # 3
+            ".....hooooooooooooh.....",  # 4
+            ".....hooooooooooooh.....",  # 5  eyes
+            ".....oooooooooooooo.....",  # 6
+            ".....oooooooooooooo.....",  # 7  cheeks
+            ".....oooooooooooooo.....",  # 8  mouth
+            "......oooooooooooo......",  # 9  round chin
+        ],
+    },
+    "woman": {
+        "title": "Woman",
+        "rows": [
+            "........................",  # 0
+            "......hhhhhhhhhhhh......",  # 1
+            ".....hhhhhhhhhhhhhh.....",  # 2
+            "....hhhhhhhhhhhhhhhh....",  # 3  full bangs
+            "....hhoooooooooooohh....",  # 4  long hair down both sides
+            "....hhoooooooooooohh....",  # 5
+            "....hhoooooooooooohh....",  # 6
+            "....hhoooooooooooohh....",  # 7
+            "....hhoooooooooooohh....",  # 8
+            "....hh.oooooooooo.hh....",  # 9
+        ],
+        "extra": [(4, 10, "h"), (19, 10, "h")],
+    },
+    "cat": {
+        "title": "Cat",
+        "colors": {"o": "#F2B06A", "N": "#E88A9A"},
+        "rows": [
+            ".....oo..........oo.....",  # 0  pointed ears
+            ".....oIo........oIo.....",  # 1
+            ".....oooooooooooooo.....",  # 2
+            ".....oooooooooooooo.....",  # 3
+            ".....oooooooooooooo.....",  # 4
+            ".....oooooooooooooo.....",  # 5  eyes
+            ".....oooooooooooooo.....",  # 6
+            ".....ooooooNNoooooo.....",  # 7  a pink nose
+            ".....oooooooooooooo.....",  # 8  mouth
+            "......oooooooooooo......",  # 9
+        ],
+    },
+    "dog": {
+        "title": "Dog",
+        "colors": {"o": "#EBCB98"},
+        "rows": [
+            "........................",  # 0
+            "......oooooooooooo......",  # 1
+            "...DDooooooooooooooDD...",  # 2  floppy ears
+            "..DDDooooooooooooooDDD..",  # 3
+            "..DDDooooooooooooooDDD..",  # 4
+            "..DDDooooooooooooooDDD..",  # 5  eyes
+            "...DDooooooooooooooDD...",  # 6
+            ".....ooooooNNoooooo.....",  # 7  a black nose
+            ".....oooooooooooooo.....",  # 8  mouth
+            "......oooooooooooo......",  # 9
+        ],
+    },
+}
+FACE_KEYS = list(FACES)
+
+# Where the eyes are (one cell wide, two tall) and the cheeks, the same for every face.
+EYES = [(8, 5), (15, 5)]
+BLUSH = [(6, 7), (7, 7), (16, 7), (17, 7)]
+MOUTHS = {
+    "smile": [(11, 8), (12, 8)],
+    "flat":  [(12, 8)],
+    "o":     [(11, 8), (12, 8), (11, 9), (12, 9)],
+    "small": [(11, 8)],
+}
+
+def head(face, eyes="open", mouth="smile"):
+    """A face's rows 0-9 with its eyes (open, side: glancing at the clipboard, closed) and mouth."""
+    g = fix(FACES[face]["rows"])
+    for ex, ey in EYES:
+        if eyes == "open":
+            put(g, [(ex, ey), (ex, ey + 1)], "e")
+        elif eyes == "side":
+            put(g, [(ex + 1, ey), (ex + 1, ey + 1)], "e")
+        elif eyes == "closed":
+            put(g, [(ex - 1, ey + 1), (ex, ey + 1)], "e")
+    put(g, BLUSH, "y")
+    # An animal's mouth sits a row lower, leaving a gap under its nose (except wide open).
+    down = 1 if face in ("cat", "dog") and mouth != "o" else 0
+    put(g, [(x, y + down) for x, y in MOUTHS[mouth]], "m")
+    return g
 
 def fix(rows):
     out = []
@@ -77,63 +176,68 @@ def svg(g):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W*8}" height="{H*8}" '
             f'shape-rendering="crispEdges">' + "".join(rects) + "</svg>\n")
 
-def idle():
-    return fix(BASE)
+def whole(face, eyes="open", mouth="smile"):
+    g = head(face, eyes, mouth) + fix(BODY)
+    for x, y, ch in FACES[face].get("extra", ()):
+        put(g, [(x, y)], ch)
+    return g
 
-def working():
-    g = fix(BASE)
-    # eyes on the clipboard (pupils to the right), a flat focused mouth, a pen writing
-    put(g, [(8, 5), (8, 6), (15, 5), (15, 6)], "l")
-    put(g, [(9, 5), (9, 6), (16, 5), (16, 6)], "e")
-    put(g, [(10, 8), (13, 8)], "o")
+def idle(face):
+    return whole(face)
+
+def working(face):
+    # eyes on the clipboard, a flat focused mouth, a pen writing
+    g = whole(face, "side", "flat")
     put(g, [(23, 9), (22, 10), (21, 11)], "q")
     put(g, [(20, 12)], "k")
     return g
 
-def blocked():
-    g = fix(BASE)
+def blocked(face):
     # left hand up, an "o" mouth, a red "!" over the clipboard
+    g = whole(face, "open", "o")
     put(g, [(3, 11), (4, 11), (3, 12), (4, 12)], ".")
     put(g, [(4, 10), (3, 9)], "n")
     put(g, [(3, 8)], "o")
-    put(g, [(10, 8), (13, 8)], "o")
-    put(g, [(11, 8), (12, 8)], "m")
     put(g, [(21, 1), (21, 2), (21, 3), (21, 5)], "r")
     return g
 
-def eat():
-    g = fix(BASE)
-    # no clipboard: the right hand comes up to an open mouth (the mod draws the food in it)
-    for y in range(H):
+def eat(face):
+    # no clipboard: the right hand comes up toward an open mouth (the food is on the office's table)
+    g = whole(face, "open", "o")
+    for y in range(7, H):
         for x in range(19, W):
-            g[y][x] = "."
-    put(g, [(10, 8), (13, 8)], "o")
-    put(g, [(11, 8), (12, 8)], "m")
+            if g[y][x] in "bcPLqok":
+                g[y][x] = "."
     put(g, [(19, 11), (20, 10)], "n")
     put(g, [(20, 9)], "o")
     return g
 
 # Asleep in the office's bed, seen from the front: a nightcap in the outfit's color over the top of the
-# head, eyes closed behind the glasses, a small mouth, arms in. office.js draws the quilt over row 12
-# and down, so the rest is left out (nothing pokes out under the quilt while it breathes).
-SLEEP = [
-    "..........nnnnnn........",  # 0  nightcap
+# head, eyes closed, a small mouth, arms in. office.js draws the quilt over row 12 and down, so the rest
+# is left out (nothing pokes out under the quilt while it breathes).
+NIGHTCAP = [
+    "..........nnnnnn........",  # 0
     "........nnnnnnnSnnn.....",  # 1
     "......nnnSnnnnnnnnSnn...",  # 2
     "....WWWWWWWWWWWWWWWWnSS.",  # 3  its brim over the top of the head; the tip falls to the right
-    ".....okkkkkookkkkko..SS.",  # 4
-    ".....kklllkkkklllkk.....",  # 5  glasses, eyes closed
-    ".....okeeekookeeeko.....",  # 6
-    ".....okkkkkookkkkko.....",  # 7
-    ".....ooyooommoooyoo.....",  # 8  blush, a small mouth
-    "......oooooooooooo......",  # 9
-    ".....nnnnwwwwwwnnnn.....",  # 10 collar, over the sheet
-    "....nnnnnnwttwnnnnnn....",  # 11
-    "....nnnnnnnttnnnnnnn....",  # 12 under the quilt from here
+    "....................SS..",  # 4
 ]
 
-def sleep():
-    return fix(SLEEP + [""] * (H - len(SLEEP)))
+def sleep(face):
+    g = whole(face, "closed", "small")
+    for y in range(3):
+        g[y] = ["."] * W
+    for y, row in enumerate(NIGHTCAP):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                g[y][x] = ch
+    for y in range(13, H):
+        g[y] = ["."] * W
+    for x in range(19, W):  # the clipboard stays out of bed
+        for y in range(10, 13):
+            if g[y][x] in "bcPLq":
+                g[y][x] = "."
+    return g
 
 # Outfits: the clothes' colors (blazer/body n, collar w, tie t). The mod picks one by name.
 OUTFITS = {
@@ -185,14 +289,30 @@ def apply_face(g, pose):
             g[int(m[2])][int(m[1])] = color or "."
     return g
 
+# The base face: look.json's "face" (written by the face editor), else man.
+try:
+    with open(os.path.join(FACE_DIR, "look.json")) as _f:
+        _look = json.load(_f)
+    LOOK = _look.get("face") if isinstance(_look, dict) else None
+except (FileNotFoundError, ValueError):
+    LOOK = None
+if LOOK not in FACES:
+    if LOOK is not None:
+        print(f"look.json: unknown face {LOOK!r}, using man", file=sys.stderr)
+    LOOK = "man"
+base.update(FACES[LOOK].get("colors", {}))
+FACE_PALETTE.update(FACES[LOOK].get("colors", {}))
+
 for outfit, colors in OUTFITS.items():
     PALETTE.clear(); PALETTE.update(base); PALETTE.update(colors)
-    for name, grid in (("idle", idle()), ("working", working()), ("blocked", blocked()), ("eat", eat()), ("sleep", sleep())):
+    for name, make in (("idle", idle), ("working", working), ("blocked", blocked), ("eat", eat), ("sleep", sleep)):
+        grid = make(LOOK)
         with open(os.path.join(here, f"secretary-{outfit}-{name}.svg"), "w") as f:
             f.write(svg(apply_face(grid, name)))
-print("outfits:", ", ".join(OUTFITS))
+print("face:", LOOK, "· outfits:", ", ".join(OUTFITS))
 
 # face-editor: what the editor paints over (grids before the person's edits).
 with open(os.path.join(FACE_DIR, "secretary.json"), "w") as f:
-    json.dump({"w": W, "h": H, "palette": FACE_PALETTE, "outfits": OUTFITS, "poses": FACE_RAW}, f, indent=1)
+    json.dump({"w": W, "h": H, "face": LOOK, "faces": [[k, FACES[k]["title"]] for k in FACE_KEYS],
+               "palette": FACE_PALETTE, "outfits": OUTFITS, "poses": FACE_RAW}, f, indent=1)
     f.write("\n")

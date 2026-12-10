@@ -2,20 +2,24 @@
 // block, or another mod's block that draws the same office: see "assistant.hosts"), or, in a layout
 // without one, as a character the person can drop anywhere in the window. It's also a pet (pet.js):
 // in the office the person clicks the bed (sleep / wake up), the desk (work a while) or the table (eat
-// what it needs) and it goes there; the card (palette, or the character's right-click) feeds, dresses,
-// pats and puts it to bed too.
+// what it needs) and it goes there; the card (palette, or the right-click menu) feeds, dresses, pats
+// and puts it to bed too. Right-click the secretary (the character, or the office wherever it's drawn)
+// for its menu: Edit (the face editor, the face-editor mod) and Notes and care (the card).
 //
-// One mod, five copies, told apart by props():
+// One mod, six copies, told apart by props():
 //   - engine    (no props): a floating block in the layout (id "assistant"). Draws nothing; keeps the
 //                session running, sends it "[자동] …" messages, posts its notes as notifications,
 //                takes the commands (palette, keys, and the office's clicks: assistant.chat,
-//                assistant.start, assistant.bed, assistant.desk, assistant.table), keeps the pet and
-//                "assistant.unread" current, and opens the character window where the layout has no office.
+//                assistant.start, assistant.bed, assistant.desk, assistant.table, and a host office's
+//                assistant.menu), keeps the pet and "assistant.unread" current, and opens the character
+//                window where the layout has no office.
 //   - room      ({ room: true }): the office block (office.js draws it). Click the secretary or the wall:
-//                the chat, opened beside it; the bed, the desk, the table: what they do. No right-click
-//                (the card is in the palette).
+//                the chat, opened beside it; the bed, the desk, the table: what they do. Right-click:
+//                the menu.
 //   - character ({ character: true }): a frameless window ("assistant-character", kept), dragged
-//                anywhere and left where dropped. Click: the chat. Right-click: the card.
+//                anywhere and left where dropped. Click: the chat. Right-click: the menu.
+//   - menu      ({ menu: true }): the right-click popup at the pointer: Edit (run mod.open face-editor,
+//                like the palette's "Secretary: edit face") and Notes and care (the card).
 //   - card      ({ card: true, notes }): a popup with the status, the recent notes in full and buttons.
 //   - bar       ({ bar: true }): the chat window's title bar.
 // Shared state: "assistant.chat" (open chat window id), "assistant.seen" (notes read up to),
@@ -54,6 +58,12 @@ const CARE_H = 150; // the card's Care section
 const CHECK_TIP = "Check now for new review requests, Jira changes, Slack mentions and meetings about to start (automatic every 30 minutes, weekdays 9–19)";
 const CHAT_W = 640, CHAT_H = 540, CHAT_GAP = 8;
 const CHARACTER_W = 52, CHARACTER_H = 42;
+// The right-click menu's items (danji's floor menu has the same look).
+const MENU = [
+  { key: "edit", title: "Edit", tip: "Edit the secretary's face" },
+  { key: "care", title: "Notes and care", tip: "Status, the recent notes, and care" },
+];
+const MENU_W = 196, MENU_ROW = 26, MENU_PAD = 6;
 // The layout shown has the office: the office block (this mod with props.room), or a block of a mod
 // listed in shared "assistant.hosts" (it draws the office itself).
 function hasRoom(node = layout()) {
@@ -71,6 +81,9 @@ const clock = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${p
 const weekday = (d) => d.getDay() >= 1 && d.getDay() <= 5;
 const sleep = (cx, ms) => new Promise((ok) => cx.timer.after(ms, () => ok()));
 const readJson = async (path) => { try { return JSON.parse(await readTextFile(path)); } catch { return null; } };
+// The right-click menu, a popup at the pointer.
+const openMenu = () => openOverlay({ mod: NAME, kind: "popup", width: MENU_W,
+  height: MENU.length * MENU_ROW + 2 * MENU_PAD + 2, props: { menu: true } });
 
 // The assistant's terminal, if it is running.
 const self = () => terminals().find((t) => t.name === NAME && t.state === "live") ?? null;
@@ -83,12 +96,18 @@ const STATUS_TEXT = { working: "Working", idle: "Idle", done: "Idle", blocked: "
 export default class Assistant extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
-    this.role = pr.bar ? "bar" : pr.card ? "card" : pr.character ? "character" : pr.room ? "room" : "engine";
+    this.role = pr.bar ? "bar" : pr.menu ? "menu" : pr.card ? "card" : pr.character ? "character" : pr.room ? "room" : "engine";
     this.notes = [];
     this.statuses = {};
     this.events = [];
     this.sentEvents = 0;
     this.starting = false;
+    if (this.role === "menu") {
+      this.handle = cx.focus_handle();
+      this.handle.focus();
+      this.at = 0;
+      return;
+    }
     if (this.role === "room" && !checking()) {
       // The office's clock shows the time: draw again just after each minute turns.
       const next = () => 60e3 - (Date.now() % 60e3) + 50;
@@ -134,6 +153,7 @@ export default class Assistant extends View {
         const c = await nextCommand();
         if (c === "chat") await this.toggleChat();
         else if (c === "card") await this.openCard();
+        else if (c === "menu") openMenu();
         else if (c === "brief") await this.ask("[자동] 아침 브리핑", cx);
         else if (c === "check") await this.ask("[자동] 업무 확인", cx);
         else if (c === "start") { setShared("assistant.stopped", false); await this.ensure(cx); }
@@ -389,6 +409,7 @@ export default class Assistant extends View {
 
   render() {
     if (this.role === "bar") return this.renderBar();
+    if (this.role === "menu") return this.renderMenu();
     if (this.role === "card") return this.renderCard();
     if (this.role === "character") return this.renderCharacter();
     if (this.role === "room") return this.renderRoom();
@@ -435,7 +456,8 @@ export default class Assistant extends View {
   // cell), drawn again each minute for its clock. Click the secretary or anywhere but the furniture: the
   // chat (or start it when it's off), opened beside the block, whose rect goes to shared
   // "assistant.floor" while the pointer is over it. The bed, the desk and the table (office.js's hit
-  // areas, which keep their clicks) send it there.
+  // areas, which keep their clicks) send it there. A right-click anywhere on it (the secretary too):
+  // the menu, at the pointer.
   renderRoom() {
     const a = self(), status = a?.status ?? "idle", p = pet();
     const unread = shared("assistant.unread") ?? { count: 0, warn: false };
@@ -445,13 +467,14 @@ export default class Assistant extends View {
       .bg("#ffffff").border(1).border_color("#3a3f47").rounded(3)
       .text_size(10.5).font_semibold().text_color("#2b2d36").truncate().child(officeLabel(Boolean(a), status, p, unread)));
     return v_flex().id("assistant-room").size_full().px(8).py(6).gap(4).justify_end().cursor_pointer()
-      .tooltip(a ? "Click the secretary to chat · Click the bed, desk or table" : "The secretary is off · click to start")
+      .tooltip(a ? "Click the secretary to chat · Click the bed, desk or table · Right-click: menu" : "The secretary is off · click to start · Right-click: menu")
       .on_size_change((size, cx) => {
         const w = size.width / zoom();
         if (Math.abs((this.roomW ?? 0) - w) >= 1) { this.roomW = w; cx.notify(); }
       })
       .on_mouse_move((e) => this.remember(e.bounds))
       .on_mouse_down("left", (e) => this.remember(e.bounds))
+      .on_mouse_down("right", (e, cx) => { cx.stop_propagation(); this.remember(e.bounds); openMenu(); })
       .on_click(talk)
       .child(plate)
       .child(div().w_full().p(2).rounded(3).bg("#b8c2cf")
@@ -469,21 +492,21 @@ export default class Assistant extends View {
   }
 
   // The character on its own, no frame: pressing and moving drags the window, a click opens the chat,
-  // a right-click the card. A press that moved is a drag, not a click.
+  // a right-click the menu. A press that moved is a drag, not a click.
   renderCharacter() {
     const t = theme();
     const me = self();
     const status = me?.status ?? "idle";
     const unread = this.notes.filter((n) => n.at > seenAt());
     const tip = !me ? (this.starting ? "Starting…" : "The secretary is off · click to start")
-      : `Secretary · ${STATUS_TEXT[status] ?? status}${unread.length ? ` · ${unread.length} new` : ""}  (click: chat, right-click: care and notes)`;
+      : `Secretary · ${STATUS_TEXT[status] ?? status}${unread.length ? ` · ${unread.length} new` : ""}  (click: chat, right-click: menu)`;
     const sprite = image(SPRITE(status, pet().outfit)).w(48).h(36)
       .when(!me, (el) => el.opacity(0.45));
     return div().id("assistant-character").relative().w(CHARACTER_W).h(CHARACTER_H).cursor_pointer()
       .tooltip(tip)
       .on_mouse_down("left", (e) => { this.downAt = e.position; this.upAt = null; })
       .on_mouse_up("left", (e) => { this.upAt = e.position; })
-      .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); cx.spawn(() => this.openCard()); })
+      .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openMenu(); })
       .on_click((_e, cx) => {
         const a = this.downAt, b = this.upAt;
         if (a && b && Math.hypot(b.x - a.x, b.y - a.y) > 4) return;
@@ -496,6 +519,32 @@ export default class Assistant extends View {
       .when(unread.length > 0 || status === "blocked", (el) => el.child(
         div().absolute().top(2).right(2).size(10).rounded(5).border(1).border_color(t.background)
           .bg(status === "blocked" || unread.some((n) => n.level === "warn") ? t.blocked : t.accent)));
+  }
+
+  // The right-click menu: up and down move, Enter picks, Esc closes (like danji's floor menu).
+  renderMenu() {
+    const t = theme();
+    const pick = (it) => {
+      closeOverlay(props().overlay);
+      if (it.key === "edit") run("mod.open", { name: "face-editor" });
+      else if (it.key === "care") run("assistant.card");
+    };
+    const move = (e, cx) => {
+      if (e.key === "down") this.at = (this.at + 1) % MENU.length;
+      else if (e.key === "up") this.at = (this.at + MENU.length - 1) % MENU.length;
+      else if (e.key === "enter") pick(MENU[this.at]);
+      else if (e.key === "escape") closeOverlay(props().overlay);
+      else return;
+      cx.notify();
+    };
+    return v_flex().id("assistant-menu").track_focus(this.handle).on_key_down(move)
+      .size_full().p(MENU_PAD).bg(t.popover).text_size(12.5)
+      .children(MENU.map((it, i) => h_flex().id(`menu-${it.key}`).h(MENU_ROW).px(8).rounded(6).items_center()
+        .text_color(t.foreground).cursor_pointer().tooltip(it.tip)
+        .when(i === this.at, (el) => el.bg(t.selected))
+        .hover((st) => st.bg(t.hover))
+        .on_click(() => pick(it))
+        .child(div().child(it.title))));
   }
 
   // Care: the three meters, then food, clothes, a pat and sleep. Food, a pat and sleep close the
@@ -530,7 +579,7 @@ export default class Assistant extends View {
           : chip("sleep", "Put to bed (click the office to wake it)", "Sleep", () => { care.sleep(); done(); })));
   }
 
-  // The card (palette, or the character's right-click): status, the recent notes in full (wrapped, never cut), and buttons.
+  // The card (palette, or the menu's Notes and care): status, the recent notes in full (wrapped, never cut), and buttons.
   renderCard() {
     const t = theme();
     const me = self();
