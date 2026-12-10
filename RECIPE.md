@@ -549,7 +549,7 @@ root row (titlebar none, traffic_lights [12,16], terminal_padding [14,12], divid
   - `agents_list` (switch, default on; off hides `agents`).
   - `work_panels` (switch, default on; off hides `side`).
 - Preview: `layouts/danji.svg`.
-- `keys.json`: `{"global": {"cmd-t": "mod.open:new-tab", "cmd-shift-t": "tab.new"}}`.
+- `keys.json`: `{"global": {"cmd-t": "mod.open:new-tab", "cmd-shift-t": "tab.new", "cmd-ctrl-[": {"command": "tab.move", "args": {"by": -1}}, "cmd-ctrl-]": {"command": "tab.move", "args": {"by": 1}}}}`. Cmd-Ctrl-[ and ] move the shown tab one place left or right (wrapping); dragging a tab onto another also moves it there.
 - Shipped mods used: `sheet-side`, `sheet-tabs`, `sheet-pane`, `files`, `changes`,
   `workspace-status`, and the new-menu's shared agent cache.
 

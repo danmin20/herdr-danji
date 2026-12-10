@@ -1,6 +1,8 @@
 {
   "global": {
     "cmd-t": "mod.open:new-tab",
-    "cmd-shift-t": "tab.new"
+    "cmd-shift-t": "tab.new",
+    "cmd-ctrl-[": {"command": "tab.move", "args": {"by": -1}},
+    "cmd-ctrl-]": {"command": "tab.move", "args": {"by": 1}}
   }
 }

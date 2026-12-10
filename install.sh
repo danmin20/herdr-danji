@@ -11,8 +11,8 @@
 #      backups/에 옮겨 둡니다. 그 자리의 face.json(비서 얼굴 편집), look.json(비서 기본 얼굴)과
 #      .draft.json은 그대로 둡니다.
 #   2. layouts/danji.json과 미리보기를 layouts/에 복사합니다(다르면 마찬가지로 백업).
-#   3. keys.json의 단축키(Cmd-T = 새 탭 선택 창)를 내 keys.json에 더합니다. 이미 다른 일에 쓰이는
-#      키는 물어보고 바꿉니다.
+#   3. keys.json의 단축키(Cmd-T = 새 탭 선택 창, Cmd-Ctrl-[ / ] = 탭을 왼쪽/오른쪽으로 옮기기)를
+#      내 keys.json에 더합니다. 이미 다른 일에 쓰이는 키는 물어보고 바꿉니다.
 #   4. herdr-app check로 각 모드를 확인하고, 더 준비할 것을 알려 줍니다.
 # Herdr를 한 번 이상 실행해서 ~/.config/herdr-app이 있어야 합니다. HERDR_APP_HOME으로 다른 곳을 줄 수 있습니다.
 set -eu
