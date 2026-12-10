@@ -35,7 +35,7 @@ const REVIEW = {
   REVIEW_REQUIRED: ["dim", "Review required"],
 };
 
-// Jira keys (ABC-1234, WEB-489) from the title and branch: uppercase only, two or
+// Jira keys (ABC-1234, XYZ-489) from the title and branch: uppercase only, two or
 // more digits, and not a standard or advisory id (UTF-8, SHA-256, CVE-2024-…).
 // A key chip opens the issue on the Jira host the jira mod found (shared "jira.host", from JIRA_HOST).
 const jiraUrl = (key) => { const h = shared("jira.host"); return h ? `https://${String(h).replace(/^https?:\/\//, "").replace(/\/+$/, "")}/browse/${key}` : null; };

@@ -8,13 +8,13 @@ Herdr layout and mods: a pixel apartment building in the sidebar (a floor per sp
 as residents), an always-on Claude Code secretary in a pixel office that you can feed, dress and put to
 bed, plus GitHub PR / Jira panels, a model bar and model presets. The UI is in English.
 
-![비서의 사무실](preview.png)
+![Danji](preview.png)
 
 ## 들어 있는 것
 
 | 모드 | 하는 일 |
 |---|---|
-| `danji` | 사이드바 아파트: 도시(서울·한국 시골·일본 시골·도쿄·라스베이거스·뉴욕·런던)에 따라 건물이 바뀌고, 하늘은 실제 일출·일몰, 계절은 날짜를 따름. 스페이스마다 한 층, 에이전트는 일하면 책상, 쉬면 침대 |
+| `danji` | 사이드바 아파트: 도시(서울·한국 시골·도쿄·일본 시골·라스베이거스·뉴욕·런던)에 따라 건물이 바뀌고, 하늘은 실제 일출·일몰, 계절은 날짜를 따름. 스페이스마다 한 층, 에이전트는 일하면 책상, 쉬면 침대 |
 | `assistant` | 비서: 늘 켜져 있는 Claude Code 세션. 아침 브리핑, 업무 확인, 다른 세션이 끝나거나 나를 기다리면 알림. 밥 주기·옷 갈아입히기·재우기·쓰다듬기 |
 | `github-prs` | 내 PR 패널 (`gh`): 열린 PR과 최근 머지된 PR, CI·리뷰 상태, Jira 키 칩 |
 | `jira` | 나에게 배정된 미완료 Jira 이슈 패널 (상태·에픽별 묶기, PR 배지) |
