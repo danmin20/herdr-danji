@@ -43,6 +43,8 @@ THEMES = {
                 "table": "marble"},
     "hotel": {"title": "Hotel", "wall": "hotel", "floor": "carpet", "bed": "hotel", "desk": "hotel",
               "table": "roomservice"},
+    "hanok": {"title": "Korean hanok", "wall": "hanok", "floor": "ondol", "bed": "futon", "desk": "wooden",
+              "table": "soban"},
 }
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,14 +52,54 @@ BOX = {"wall": (0, 0, 115, 32), "floor": (0, 33, 115, 39), "bed": (0, 16, 35, 39
        "table": (78, 0, 115, 39)}
 
 
-def clock(c):
-    """A round clock over the monitor; office.js draws its hands (the time now) from its middle, 67,9."""
-    for y in range(3, 16):
-        for x in range(61, 74):
-            d = math.hypot(x - 67, y - 9)
-            if d <= 5.3:
-                c.g[y][x] = "#5f6e84" if d > 4.3 else "#fbf7ee"
-    c.dots([(67, 5), (71, 9), (67, 13), (63, 9)], "#9aa3b5")
+def darken(hexc, k):
+    r, g, b = (int(hexc[i:i + 2], 16) for i in (1, 3, 5))
+    return "#%02x%02x%02x" % tuple(round(v * (1 - k)) for v in (r, g, b))
+
+
+# Each wall's clock, to suit the room. shape: round, square or octagon (the face is at least 4 cells out from
+# the middle either way, so office.js's hands fit); rim, face: colors; rays: little spikes round a
+# sunburst clock; ticks: the four hour marks.
+CLOCKS = {
+    "korean":   dict(shape="round", rim="#7fb8a8", face="#ffffff", ticks="#9aa3b5"),
+    "japanese": dict(shape="round", rim="#c9a06a", face="#fffaf0", ticks="#c9a06a"),
+    "shoji":    dict(shape="square", rim="#4a3426", face="#f3ead2", ticks="#8a6a4a"),
+    "hanok":    dict(shape="octagon", rim="#a8382f", face="#f6eedb", ticks="#3f7a5a"),
+    "american": dict(shape="round", rim="#4f86c6", face="#ffffff", ticks="#c8453b"),
+    "european": dict(shape="round", rim="#b8892e", face="#fbf3dd", ticks="#b8892e", rays="#d4a84a"),
+    "hotel":    dict(shape="round", rim="#2b2d36", face="#fff8e6", ticks="#c99a3e", rays="#e3b75a"),
+}
+DEFAULT_CLOCK = dict(shape="round", rim="#3f4756", face="#ffffff", ticks="#9aa3b5")
+
+
+def clock(c, style=DEFAULT_CLOCK):
+    """The wall's clock over the monitor; office.js draws its hands (the time now) from its middle,
+    67,9. A face in a thick rim, with a soft shadow in the wall's own color, darker, under it: it
+    stands out on any wall, the light ones too."""
+    wall = c.get(67, 9) or "#dce6da"
+    shadow = darken(wall, 0.18)
+    if style["shape"] == "square":
+        inside = lambda dx, dy: max(abs(dx), abs(dy)) <= 5.5 and not (abs(dx) > 4.5 and abs(dy) > 4.5)
+        rim = lambda dx, dy: max(abs(dx), abs(dy)) > 4
+    elif style["shape"] == "octagon":
+        inside = lambda dx, dy: max(abs(dx), abs(dy)) <= 6 and abs(dx) + abs(dy) <= 9
+        rim = lambda dx, dy: max(abs(dx), abs(dy)) > 4 or abs(dx) + abs(dy) > 6
+    else:
+        inside = lambda dx, dy: math.hypot(dx, dy) <= 6.3
+        rim = lambda dx, dy: math.hypot(dx, dy) > 4.6
+    if style.get("rays"):
+        for k in range(12):
+            a = k * math.pi / 6
+            c.dots([(round(67 + 7 * math.cos(a)), round(9 + 7 * math.sin(a)))], style["rays"])
+    for y in range(2, 17):
+        for x in range(60, 75):
+            if inside(x - 68, y - 10):
+                c.g[y][x] = shadow
+    for y in range(2, 17):
+        for x in range(60, 75):
+            if inside(x - 67, y - 9):
+                c.g[y][x] = style["rim"] if rim(x - 67, y - 9) else style["face"]
+    c.dots([(67, 6), (70, 9), (67, 12), (64, 9)], style["ticks"])
     c.dots([(67, 9)], "#2b2d36")
 
 
@@ -99,7 +141,7 @@ def main():
             c = Canvas()
             draw(c)
             if kind == "wall":
-                clock(c)
+                clock(c, CLOCKS.get(key, DEFAULT_CLOCK))
             write(f"room-{kind}-{key}.svg", c, BOX[kind], written)
             entry = {"key": key, "title": title}
             if kind in ("wall", "floor"):

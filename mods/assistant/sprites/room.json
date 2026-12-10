@@ -250,6 +250,37 @@
      "#24110c"
     ]
    ]
+  },
+  {
+   "key": "hanok",
+   "title": "Hanok room",
+   "bands": [
+    [
+     0,
+     2,
+     "#4a3022"
+    ],
+    [
+     2,
+     1,
+     "#6b4630"
+    ],
+    [
+     3,
+     28,
+     "#f3ecdc"
+    ],
+    [
+     31,
+     1,
+     "#6b4630"
+    ],
+    [
+     32,
+     1,
+     "#4a3022"
+    ]
+   ]
   }
  ],
  "floors": [
@@ -634,6 +665,30 @@
     36,
     20
    ]
+  },
+  {
+   "key": "soban",
+   "title": "Soban",
+   "seat": [
+    84,
+    18
+   ],
+   "food": [
+    104,
+    22
+   ],
+   "front": [
+    78,
+    30,
+    115,
+    39
+   ],
+   "hit": [
+    78,
+    20,
+    38,
+    20
+   ]
   }
  ],
  "themes": {
@@ -684,6 +739,14 @@
    "bed": "hotel",
    "desk": "hotel",
    "table": "roomservice"
+  },
+  "hanok": {
+   "title": "Korean hanok",
+   "wall": "hanok",
+   "floor": "ondol",
+   "bed": "futon",
+   "desk": "wooden",
+   "table": "soban"
   }
  }
 }

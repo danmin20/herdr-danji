@@ -245,6 +245,62 @@ def roomservice(c):
     c.dots([(114, 24)], "#e5484d")
 
 
+def soban(c):
+    """A soban: a round low Korean table on curved legs, a pair of brass bowls on it; the secretary sits
+    on the floor behind it on a cushion, the table's apron over its lap. A cheongsachorong lantern, red
+    over blue silk, hangs over it."""
+    # cheongsachorong
+    c.rect(109, 0, 109, 5, "#5f6e84")
+    c.rect(107, 6, 111, 6, "#c9a24a")
+    c.rect(105, 7, 113, 7, "#c8453b")
+    c.rect(104, 8, 114, 11, "#d9534a")
+    c.rect(104, 12, 114, 15, "#3d5a9a")
+    c.rect(105, 16, 113, 16, "#2f4880")
+    for x in (106, 109, 112):
+        c.rect(x, 8, x, 15, "#fff1c4")
+    c.rect(105, 9, 113, 9, "#e8776c")
+    c.rect(107, 17, 111, 17, "#c9a24a")
+    for x in (107, 109, 111):
+        c.rect(x, 18, x, 20, "#c8453b")
+    # the cushion's corners peeking out on both sides, on the floor
+    CUSH, CUSH_D = "#5b8a6a", "#46705a"
+    for a, b in ((78, 80), (113, 115)):
+        c.rect(a, 35, b, 37, CUSH)
+        c.rect(a, 37, b, 37, CUSH_D)
+    # the cushion behind the table (the seated secretary hides it)
+    c.rect(91, 26, 104, 28, CUSH); c.rect(92, 26, 103, 26, "#76a585")
+    c.dots([(97, 27), (98, 27)], "#e3c08e")
+    # the round top, seen a little from above: its far rim, the top, the near edge
+    TOP, TOP_L, EDGE, EDGE_D = "#b07a45", "#c99560", "#7e4f2c", "#5f3a20"
+    c.rect(89, 28, 104, 28, TOP_L)
+    c.rect(84, 29, 109, 29, TOP_L)
+    c.rect(81, 30, 112, 30, TOP)
+    c.rect(80, 31, 113, 31, EDGE)
+    c.rect(81, 32, 112, 32, EDGE_D)
+    c.dots([(80, 31), (113, 31)], EDGE_D)
+    # the apron, with cloud-shaped cutouts
+    c.rect(82, 33, 111, 34, EDGE)
+    for x in (88, 96, 104):
+        c.rect(x, 34, x + 2, 34, EDGE_D)
+    # four curved legs (two seen in front, two behind), on a foot ring
+    for x, d in ((83, -1), (109, 1)):
+        c.rect(x, 35, x + 1, 36, EDGE)
+        c.rect(x + d, 37, x + 1 + d, 38, EDGE)
+    for x in (92, 100):
+        c.rect(x, 35, x + 1, 38, EDGE_D)
+    c.rect(82, 39, 111, 39, EDGE_D)
+    # a brass bowl with its lid (yugi) and a little brass cup
+    BRASS, BRASS_L, BRASS_D = "#d9b45a", "#f0d58a", "#a8843c"
+    x0 = 80
+    c.rect(x0 + 2, 24, x0 + 3, 24, BRASS_D)
+    c.rect(x0 + 1, 25, x0 + 4, 25, BRASS)
+    c.rect(x0, 26, x0 + 5, 26, BRASS_L)
+    c.rect(x0, 27, x0 + 5, 28, BRASS)
+    c.rect(x0 + 1, 29, x0 + 4, 29, BRASS_D)
+    c.dots([(x0 + 1, 27)], BRASS_L)
+    c.rect(87, 27, 89, 27, BRASS_L); c.rect(87, 28, 89, 28, BRASS); c.rect(88, 29, 88, 29, BRASS_D)
+
+
 VARIANTS = {
     "dining": ("Dining table", dining, {"seat": [84, 17], "food": [105, 22], "front": [80, 30, 114, 38],
                                         "hit": [79, 20, 37, 20]}),
@@ -258,4 +314,6 @@ VARIANTS = {
                                         "hit": [80, 20, 35, 19]}),
     "roomservice": ("Room service", roomservice, {"seat": [84, 17], "food": [102, 22], "front": [80, 30, 114, 39],
                                                   "hit": [79, 20, 36, 20]}),
+    "soban": ("Soban", soban, {"seat": [84, 18], "food": [104, 22], "front": [78, 30, 115, 39],
+                               "hit": [78, 20, 38, 20]}),
 }

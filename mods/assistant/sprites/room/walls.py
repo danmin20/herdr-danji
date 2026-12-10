@@ -466,6 +466,75 @@ HOTEL_BANDS = [[0, 2, "#3a0d14"], [2, 1, GOLD], [3, 1, DAMASK_LO], [4, 17, DAMAS
                [23, 8, "#641a26"], [31, 1, "#3a1d14"], [32, 1, "#24110c"]]
 
 
+# --- hanok: a Korean traditional house ----------------------------------------------------------------
+
+HANOK_WOOD, HANOK_WOOD_LIGHT, HANJI = "#4a3022", "#6b4630", "#f3ecdc"
+
+
+def hanok(c):
+    """A Korean hanok room: white hanji walls between dark wood posts under a beam, a changho window of
+    hanji over a ttisal lattice (thin bars in bands), a wall shelf with a moon jar and a brush holder,
+    and a byeongpung folding screen painted with a plum branch behind the table."""
+    bands(c, HANOK_BANDS)
+    for y in range(4, 30):
+        for x in range(2, 114):
+            if (x * 5 + y * 11) % 29 == 0 and clear_of_clock(x, y):
+                c.dots([(x, y)], "#e4d9c2")
+    for x in (35, 102):
+        c.rect(x, 2, x + 1, 31, HANOK_WOOD); c.rect(x, 2, x, 31, HANOK_WOOD_LIGHT)
+    # the changho: a dark frame, two leaves of warm hanji over a ttisal lattice
+    c.rect(3, 3, 32, 20, HANOK_WOOD)
+    c.rect(4, 4, 31, 19, "#fbf3dc")
+    c.rect(4, 14, 31, 19, "#f8e8c2")
+    BAR = "#b8946c"
+    for x in (7, 10, 13, 22, 25, 28):
+        c.rect(x, 4, x, 19, BAR)
+    for y in (5, 6, 11, 12, 17, 18):
+        c.rect(4, y, 31, y, BAR)
+    c.rect(16, 4, 19, 19, HANOK_WOOD); c.rect(17, 4, 18, 19, HANOK_WOOD_LIGHT)
+    c.dots([(14, 12), (21, 12)], "#d9b45a")          # the leaves' brass pulls
+    c.rect(2, 20, 33, 20, HANOK_WOOD)
+    c.rect(2, 21, 33, 21, HANOK_WOOD_LIGHT)
+    # a wall shelf with a moon jar and a brush holder
+    c.rect(39, 15, 57, 15, WOOD_LIGHT); c.rect(39, 16, 57, 16, WOOD_DARK)
+    c.dots([(41, 17), (55, 17)], WOOD_DARK)
+    JAR, JAR_SHADE, JAR_HI = "#f7f3ea", "#dcd6c8", "#ffffff"
+    blob(c, {4: (44, 47), 5: (42, 49), 6: (41, 50), 7: (40, 51), 8: (40, 51), 9: (40, 51), 10: (40, 51),
+             11: (41, 50), 12: (41, 50), 13: (42, 49), 14: (43, 48)}, JAR)
+    c.rect(44, 3, 47, 3, JAR_SHADE)
+    blob(c, {7: (50, 51), 8: (50, 51), 9: (51, 51), 10: (50, 51), 11: (49, 50), 12: (48, 50), 13: (47, 49),
+             14: (45, 48)}, JAR_SHADE)
+    c.dots([(42, 7), (42, 8), (43, 6)], JAR_HI)
+    c.rect(53, 9, 56, 14, "#6f8f7a"); c.rect(53, 9, 56, 9, "#9cbfa6"); c.rect(56, 10, 56, 14, "#557a5f")
+    for x, top in ((54, 5), (55, 6)):
+        c.rect(x, top, x, 8, "#a07a4a")
+        c.dots([(x, top - 1)], "#2b2d36")
+    # the byeongpung: four panels in a dark frame with blue silk borders, a plum branch across them
+    c.rect(78, 6, 100, 31, "#3a2a22")
+    c.rect(79, 7, 99, 30, "#3d5a8a")
+    for x0 in (80, 85, 90, 95):
+        c.rect(x0, 8, x0 + 3, 28, "#efe4c8")
+    for x in (84, 89, 94):
+        c.rect(x, 7, x, 30, "#3a2a22")
+    BR = "#4a3a30"
+    for x, y in ((80, 22), (81, 21), (82, 20), (83, 19), (85, 18), (86, 17), (87, 16), (88, 15), (90, 14),
+                 (91, 13), (92, 12), (93, 12), (95, 11), (96, 10), (97, 9), (86, 19), (87, 20), (91, 11),
+                 (92, 10), (93, 15), (95, 16)):
+        c.dots([(x, y)], BR)
+    for x, y in ((82, 19), (86, 16), (88, 14), (91, 12), (93, 11), (96, 9), (87, 19), (92, 9), (95, 15),
+                 (97, 11), (81, 20), (88, 21)):
+        c.dots([(x, y)], "#e86f8a")
+    for x, y in ((83, 18), (90, 13), (97, 8), (93, 14)):
+        c.dots([(x, y)], "#fbe9ee")
+    c.dots([(98, 25), (98, 26)], "#2b2d36")
+    c.dots([(98, 27)], "#c8453b")
+
+
+# beam 0-1, lintel 2, hanji wall 3-30, skirting 31-32
+HANOK_BANDS = [[0, 2, HANOK_WOOD], [2, 1, HANOK_WOOD_LIGHT], [3, 28, HANJI], [31, 1, HANOK_WOOD_LIGHT],
+               [32, 1, HANOK_WOOD]]
+
+
 # key -> (title, draw, bands).
 VARIANTS = {
     "korean": ("Korean apartment", korean, KOREAN_BANDS),
@@ -474,4 +543,5 @@ VARIANTS = {
     "american": ("American home", american, AMERICAN_BANDS),
     "european": ("European salon", european, EUROPEAN_BANDS),
     "hotel": ("Hotel suite", hotel, HOTEL_BANDS),
+    "hanok": ("Hanok room", hanok, HANOK_BANDS),
 }
