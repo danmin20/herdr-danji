@@ -595,7 +595,7 @@ The building block, plus its own popups (opened with `openOverlay` and told apar
 - **`BUILDING_OF`**: seoul → kapt, koreancountry → hanok, tokyo → apartment, countryside → minka,
   lasvegas → hotel, newyork → brownstone, london → terrace (with a red K6 telephone box by the door), jeju → hanok, hongkong → tonglau,
   paris → haussmann, prague → burgher, santorini → cycladic, reykjavik → tinhouse.
-- **Town data** (`towns.js`): key, title, `place` [lat, lon], street (`road` or `fields`),
+- **Town data** (`towns.js`): key, title, `place` [lat, lon], street (`road`, `fields`, or `olle`: Jeju's earth lane between batdam, past a tangerine orchard),
   `keepLeft`, car colors, sky, ground and parts. Sky colors, as [top, bottom] for day, sunset and
   night:
 
