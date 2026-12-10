@@ -579,7 +579,7 @@ The building block, plus its own popups (opened with `openOverlay` and told apar
   | `shell.js` | walls, lintel, ledge, plate, ground, tree |
   | `building.js` | crown, storey, empty band, lobby |
   | `asia.js` | kapt, apartment, minka |
-  | `hanok.js` | hanok (also Jeju's: a worn choga with a thatched roof under a rope net, earthen walls, a batdam and the jeongnang at the gate) |
+  | `hanok.js` | hanok (also Jeju's: a worn choga with a thatched roof under a rope net, earthen walls, salchang slat windows under straw awnings, a plank door under a pungchae, a batdam and the jeongnang) |
   | `west.js` | brownstone, terrace |
   | `vegas.js` | hotel |
   | `tonglau.js`, `haussmann.js`, `burgher.js`, `cycladic.js`, `tinhouse.js` | one style each: Hong Kong tong lau, Paris Haussmann, Prague burgher house, Santorini Cycladic house, Reykjavik tin house |
