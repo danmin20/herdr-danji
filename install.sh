@@ -179,6 +179,8 @@ command -v claude >/dev/null || echo "  - 비서: Claude Code(claude) 설치와 
 command -v gh >/dev/null && gh auth status >/dev/null 2>&1 || echo "  - PR 패널: gh 설치와 gh auth login"
 grep -q JIRA_API_TOKEN "$HOME/.zshrc" 2>/dev/null || echo "  - Jira 패널: ~/.zshrc에 JIRA_HOST, JIRA_EMAIL, JIRA_API_TOKEN"
 command -v python3 >/dev/null || echo "  - 얼굴 그림판: python3"
+command -v ffmpeg >/dev/null && command -v whisper-cli >/dev/null && [ -f "${MEETING_MODEL:-$HOME/.local/share/whisper/ggml-large-v3-turbo-q5_0.bin}" ] \
+  || echo "  - 회의 녹음: brew install ffmpeg whisper-cpp, 모델 ~/.local/share/whisper/ggml-large-v3-turbo-q5_0.bin, Xcode 명령줄 도구(swiftc), 처음 녹음할 때 화면 기록 권한"
 grep -q claude-status.sh "$HOME/.claude/settings.json" 2>/dev/null \
   || echo "  - 모델 바: ~/.claude/settings.json에 \"statusLine\": { \"type\": \"command\", \"command\": \"$home/mods/quickbar/claude-status.sh\" }"
 [ $switch = 1 ] || echo "  - 레이아웃 바꾸기: Settings > Layout에서 Danji, 또는 ./install.sh --switch"
