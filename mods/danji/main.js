@@ -10,7 +10,7 @@
 // next-town, next-sky, next-season, toggle-empty, menu (the choices menu), floor-menu (the shown
 // space's floor menu), and set-<town|sky|season>-<key> from the menu.
 import { View, div } from "gpui-kit";
-import { h_flex, v_flex } from "gpui-base";
+import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { spaces, agents, theme, run, props, openOverlay, nextCommand, checking, shared, setShared, window, settings } from "herdr";
 import { MOD } from "./mod-name.js";
 import { TOWNS } from "./towns.js";
@@ -59,7 +59,8 @@ export default class Danji extends View {
     this.state = load();
     this.width = 290;
     this.height = 800;
-    this.scene = createScene(cx, () => this.sceneArgs());
+    this.scroll = ScrollHandle.new(); // the body's scroll, which the far sky follows at a share
+    this.scene = createScene(cx, () => this.sceneArgs(), () => this.scroll.offset().y);
     if (checking()) return;
     // The assistant mod hides its floating character where a host's block draws the office.
     const hosts = shared("assistant.hosts");
@@ -224,7 +225,8 @@ export default class Danji extends View {
         cx.notify();
       })
       .child(this.header(t, all))
-      .child(div().id("danji-body").flex_1().min_h(0).overflow_y_scroll()
-        .child(v_flex().w(W).min_h(bodyH).justify_end().bg(skyTop).children(parts)));
+      .child(div().id("danji-body").flex_1().min_h(0).overflow_y_scroll().track_scroll(this.scroll)
+        .child(v_flex().id("danji-content").w(W).min_h(bodyH).justify_end().bg(skyTop)
+          .on_scroll_wheel(() => this.scene.scrolled()).children(parts)));
   }
 }
