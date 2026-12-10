@@ -38,8 +38,9 @@ export const perRow = (IW, pad) => Math.max(1, Math.floor((IW - 2 * pad + SLOT_G
 export const roomRows = (count, IW, pad) => Math.max(1, Math.ceil(count / perRow(IW, pad)));
 
 // The room: ctx from building.context(); agents: this space's agents (maybe none); quiet: an empty
-// floor (a made bed, nobody home); id: a prefix for element ids; onAgent(a): a resident's click.
-export function room(ctx, { agents, quiet, id, onAgent, laundry }) {
+// floor (a made bed, nobody home); id: a prefix for element ids; onAgent(a): a resident's click;
+// onAgentRight(a): its right-click.
+export function room(ctx, { agents, quiet, id, onAgent, onAgentRight, laundry }) {
   const { u, p, time } = ctx;
   const IW = Math.floor(ctx.IW), pad = ctx.pad;
   const rows = quiet ? 1 : roomRows(agents.length, IW, pad);
@@ -82,7 +83,7 @@ export function room(ctx, { agents, quiet, id, onAgent, laundry }) {
     agents.forEach((a, i) => {
       const sx = pad + (i % n) * (SLOT_W + SLOT_GAP), sy = Math.floor(i / n) * ROW_H;
       const r = residentOf(a);
-      const who = resident(ctx, a, r, `${id}-${i}`, onAgent);
+      const who = resident(ctx, a, r, `${id}-${i}`, onAgent, onAgentRight);
       if (a.status === "idle") {
         things.push(...bed(u, sx, sy, f, QUILTS[hash(a.address) % QUILTS.length], who));
         effects.push(...snore(u, sx, sy, `${id}-${i}`));
@@ -181,8 +182,8 @@ function frontOf(ctx, H, laundry) {
   return out;
 }
 
-// A resident sprite with its motion, its tooltip and its click. Placed by the caller.
-function resident(ctx, a, r, id, onAgent) {
+// A resident sprite with its motion, its tooltip, its click and right-click. Placed by the caller.
+function resident(ctx, a, r, id, onAgent, onAgentRight) {
   const { u } = ctx;
   const motion = {
     working: { to: -0.6 * u, period: 380, easing: "ease-in-out" },
@@ -194,6 +195,7 @@ function resident(ctx, a, r, id, onAgent) {
   return div().id(`who-${id}`).w(RESIDENT_W * u).h(RESIDENT_H * u).cursor_pointer()
     .tooltip(`${r.label} · ${STATUS_TEXT[a.status] ?? a.status}`)
     .on_click((e, cx) => { cx.stop_propagation(); onAgent?.(a, e, cx); })
+    .when(Boolean(onAgentRight), (el) => el.on_mouse_down("right", (e, cx) => { cx.stop_propagation(); onAgentRight(a, e, cx); }))
     .child(motion ? div().loop("top", { from: 0, to: motion.to, period: motion.period, easing: motion.easing }).child(img) : img);
 }
 

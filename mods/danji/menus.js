@@ -3,8 +3,9 @@
 // - "choices": the Town, Sky and Season choices as radio items in two columns (the building follows
 //   the town). A pick is sent to the block as the command `<mod>.set-<section>-<key>` (a popup has
 //   its own localStorage, so it can't store the choice itself) and the popup stays open to try another.
-// - "floor": a floor's menu (right-click): Open folder, Copy path, Open on GitHub, and Show / Hide
-//   empty floors (`<mod>.toggle-empty`).
+// - "floor": a floor's menu (right-click): Rename session (on a resident: its pane's name, which the
+//   agent lists and tooltips show), Rename floor (the space), Open folder, Copy path, Open on GitHub,
+//   and Show / Hide empty floors (`<mod>.toggle-empty`).
 // Up and down move, left and right switch columns, Enter picks, Esc closes.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
@@ -109,6 +110,8 @@ export function renderChoiceMenu(view) {
 // The floor menu's items for its props: { folder, machine, showEmpty }.
 function floorItems(p) {
   return [
+    ...(p.pane ? [{ key: "rename-session", title: "Rename session" }] : []),
+    { key: "rename-floor", title: "Rename floor" },
     ...(p.machine ? [] : [{ key: "open", title: "Open folder" }]),
     { key: "copy", title: "Copy path" },
     { key: "github", title: "Open on GitHub" },
@@ -120,6 +123,9 @@ function floorAction(view, it, cx) {
   const p = props() ?? {};
   const folder = p.folder || (p.machine ? "" : home());
   const done = () => closeOverlay(p.overlay);
+  // Herdr asks for the new name (no name given); an empty one goes back to the default.
+  if (it.key === "rename-session") { done(); run("pane.rename", { pane: p.pane }); return; }
+  if (it.key === "rename-floor") { done(); run("space.rename", { id: p.space }); return; }
   if (it.key === "open") { exec("open", [folder]); done(); return; }
   if (it.key === "copy") {
     exec("sh", ["-c", 'printf "%s" "$1" | pbcopy', "sh", folder || "~"]);

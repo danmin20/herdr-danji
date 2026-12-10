@@ -126,8 +126,10 @@ export default class Danji extends View {
       ...choiceMenuSize(), ...(at ? { at } : {}) });
   }
 
-  openFloorMenu(s) {
-    const p = { menu: "floor", space: s.id, folder: s.folder, machine: s.machine, showEmpty: this.state.showEmpty };
+  // a: the resident right-clicked, if any (its menu adds Rename session).
+  openFloorMenu(s, a = null) {
+    const p = { menu: "floor", space: s.id, folder: s.folder, machine: s.machine, showEmpty: this.state.showEmpty,
+      pane: a?.pane ?? null };
     openOverlay({ mod: MOD, kind: "popup", props: p, ...floorMenuSize(p) });
   }
 
@@ -165,7 +167,7 @@ export default class Danji extends View {
     const tip = [s.folder || "~", s.branch].filter(Boolean).join("  ·  ");
     const plateEl = plate(ctx, { id: `plate-${s.id}`, text: s.name, sub: s.machine ? `@${s.machine}` : null, on: s.active, tip, maxW: ctx.IW * u - 8 });
     const roomEl = room(ctx, { agents: list, quiet, id: s.id, laundry: hash(s.id) % 3 !== 0,
-      onAgent: (a) => run("pane.focus", { pane: a.pane }) });
+      onAgent: (a) => run("pane.focus", { pane: a.pane }), onAgentRight: (a) => this.openFloorMenu(s, a) });
     return storey(ctx, { id: `floor-${s.id}`, roomCells: roomCells(ctx, list.length, quiet), room: roomEl, plateEl, index,
       lit: list.some((a) => a.status !== "idle"),
       onClick: () => run("space.select", { id: s.id }),
@@ -178,6 +180,8 @@ export default class Danji extends View {
     const town = this.town();
     const { sky, season } = this.sceneArgs();
     const ctx = context(BUILDING_OF[town.key] ?? "kapt", u, W, sky, season, town);
+    // The secretary's office (the assistant mod) is furnished to suit the building, wherever it's drawn.
+    if (shared("danji.building") !== ctx.key) setShared("danji.building", ctx.key);
     const all = agents();
     const bySpace = new Map();
     for (const a of all) {
