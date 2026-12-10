@@ -65,7 +65,7 @@ keep their size and the rooms stretch.
      |---|---|
      | Seoul | Namsan with its tower, a palace gate, Lotte Tower |
      | Countryside (KR) | A pair of jangseung and a sotdae by a stone wall; a blue-roofed house with a persimmon tree; concrete poles with village loudspeakers, a zelkova and a pavilion; vinyl greenhouses in the far row |
-     | Tokyo | Tokyo Tower, office blocks, the Skytree, a convenience store |
+     | Tokyo | Mt Fuji far off in the haze, Tokyo Tower, office blocks, the Skytree, a convenience store |
      | Countryside (JP) | A shrine, a farmhouse, utility poles |
      | Las Vegas | A tower, a hotel, the sign, a pyramid |
      | New York | The Empire State, the Chrysler, a bridge, Liberty |
@@ -706,6 +706,10 @@ It also has these parts:
     - `room-table-<key>.svg` (78–115 × 0–39) plus `room-tablefront-<key>.svg`
     - `room.json`: `walls`, `floors`, `beds` (sleeper, quilt, hit), `desks`, `tables` (seat, food,
       front, hit), and `themes`, keyed by building.
+    - The newer towns' rooms each live in `room/town_<key>.py` (jeju, tonglau, haussmann, burgher,
+      cycladic, tinhouse): `KEY`, `THEME`, and their own `WALLS`/`FLOORS`/`BEDS`/`DESKS`/`TABLES`/`CLOCKS`,
+      which `room.py` merges in. Jeju's building is the hanok, but Danji's `assistant-floor.js` passes
+      the room key `jeju` there, so it gets its own room.
 
     It removes any `room-*.svg` it didn't write.
   - `care.py` draws `food-rice`, `food-coffee` and `food-snack` (8x8) and `heart.svg` (7x6).
