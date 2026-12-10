@@ -337,7 +337,7 @@ function vehiclePalette(v, night) {
 export function createScene(cx, get) {
   const st = {
     u: 0, width: 0,
-    sky: { want: "", drawn: "", town: null, night: false, sunset: false, above: 0, kick: null },
+    sky: { want: "", drawn: "", town: null, night: false, sunset: false, above: 0, laidOut: 0, kick: null },
     resetKey: "", drawnKey: "",
     cars: [], laneAt: {}, seq: 0,
     checkAt: Date.now() + CHECK_EVERY,
@@ -431,9 +431,9 @@ export function createScene(cx, get) {
   if (!checking()) cx.spawn((cx) => drive(cx));
 
   // The far sky: stars, and the sun or the moon, in a view of its own. When the sidebar is taller
-  // than the building, the plain sky above the scene (`above` px) is sky too: the far sky stretches
-  // over it, keeping each star's and the moon's share of the height from the skyline up, so they
-  // stay spread over the whole sky instead of sliding down with the building.
+  // than the building, the plain sky above the scene (`above` px) is sky too: the far sky covers it
+  // (more stars, the sun or the moon at its share of the height), so they stay spread over the whole
+  // sky instead of sliding down with the building.
   const sk = st.sky;
   class FarSky extends View {
     render() {
@@ -441,16 +441,20 @@ export function createScene(cx, get) {
       sk.drawn = sk.want;
       const layer = div().absolute().left(0).top(0).w(width).h(TOWN_H * u + above);
       if (!sk.town || !u) return layer;
-      return layer.children(farSky(sk.town, u, Math.ceil(width / u), sk.night, sk.sunset, (TOWN_H * u + above) / (TOWN_H * u)));
+      return layer.children(farSky(sk.town, u, Math.ceil(width / u), sk.night, sk.sunset, above));
     }
   }
   const farView = cx.new(FarSky);
   // A render can't redraw another view: it pokes this task, which sleeps with no timer until then.
   const poke = () => { const k = sk.kick; sk.kick = null; if (k) k(); };
+  // A new spare height also redraws the sidebar: skyLayer's own size and colors follow it.
   async function redrawSky(cx) {
     for (;;) {
       await new Promise((res) => { sk.kick = res; });
+      const resized = sk.above !== sk.laidOut;
+      sk.laidOut = sk.above;
       cx.notify(farView);
+      if (resized) cx.notify();
     }
   }
   if (!checking()) cx.spawn((cx) => redrawSky(cx));
@@ -564,28 +568,43 @@ export function createScene(cx, get) {
 
 // The far sky's pieces in cells of `u` px: still stars at night, spread over the whole width above
 // the skyline and clear of the moon, and the sun by day and at sunset or the moon at night, in the
-// top-left corner. stretch: the layer's height over the town band's; each piece's top moves down by
-// it (its own size stays), so the pieces keep their share of the height.
-function farSky(town, u, wc, night, sunset, stretch = 1) {
-  // A box at cells (x, y) of the town band, then dx, dy more cells (unstretched) from there.
-  const box = (x, y, w, h, c, dy = 0) => div().absolute().left(x * u).top(Math.round(y * u * stretch) + dy * u).w(w * u).h(h * u).bg(c);
+// top-left corner. above: the spare sky over the town band, in px (the layer's top is that far above
+// the band). The band's own stars stay where they are; the spare sky gets more at the same spread
+// (one in each STAR_COLS by STAR_ROWS cells); the sun or the moon keeps its share of the whole height.
+const STAR_COLS = 18, STAR_ROWS = 14;
+function farSky(town, u, wc, night, sunset, above = 0) {
+  const T = TOWN_H * u, share = (T + above) / T;
+  const box = (x, py, w, h, c) => div().absolute().left(x * u).top(py).w(w * u).h(h * u).bg(c);
+  // A body (the sun or the moon) whose top is `y` cells into the band, kept at its share of the sky.
+  const body = (art, x, y, halo) => {
+    const py = Math.round(y * u * share);
+    return [box(x - 2, py + 2 * u, art.w + 4, art.h - 4, halo), box(x + 2, py - 2 * u, art.w - 4, art.h + 4, halo),
+      box(x - 1, py - u, art.w + 2, art.h + 2, halo),
+      image(`mods/${MOD}/${art.file}`).absolute().left(x * u).top(py).w(art.w * u).h(art.h * u)];
+  };
   const els = [];
   if (night) {
-    for (const [x, y, big] of starSpots(town, wc)) {
-      if (big) {
-        els.push(box(x - 1, y, 3, 1, "#c9d6ff88"), box(x, y, 1, 3, "#c9d6ff88", -1), box(x, y, 1, 1, "#fff8dc"));
-      } else els.push(box(x, y, 1, 1, (x + y) % 3 ? "#e8eeffcc" : "#fff3c8"));
+    const mx = 6, my = 3, moonTop = Math.round(my * u * share);
+    const star = (x, py, big) => {
+      if (big) els.push(box(x - 1, py, 3, 1, "#c9d6ff88"), box(x, py - u, 1, 3, "#c9d6ff88"), box(x, py, 1, 1, "#fff8dc"));
+      else els.push(box(x, py, 1, 1, (x + Math.round(py / u)) % 3 ? "#e8eeffcc" : "#fff3c8"));
+    };
+    for (const [x, y, big] of starSpots(town, wc)) star(x, above + y * u, big);
+    // The spare sky: a star in each STAR_COLS by STAR_ROWS cells, placed by a stable hash, clear of the moon.
+    const rows = Math.floor(above / u);
+    for (let gy = 0; gy + 2 < rows; gy += STAR_ROWS) {
+      for (let gx = 0; gx < wc; gx += STAR_COLS) {
+        const h = hash(gx * 7 + 3, gy + 11);
+        const x = gx + 1 + (h % (STAR_COLS - 2)), y = gy + 1 + ((h >> 5) % (STAR_ROWS - 2));
+        if (y >= rows - 1 || x >= wc - 1) continue;
+        const py = y * u;
+        if (x > mx - 3 && x < mx + MOON.w + 3 && py > moonTop - 3 * u && py < moonTop + (MOON.h + 3) * u) continue;
+        star(x, py, h % 7 === 0);
+      }
     }
-    const mx = 6, my = 3, halo = "#dfe6ff0c";
-    els.push(box(mx - 2, my, MOON.w + 4, MOON.h - 4, halo, 2), box(mx + 2, my, MOON.w - 4, MOON.h + 4, halo, -2),
-      box(mx - 1, my, MOON.w + 2, MOON.h + 2, halo, -1));
-    els.push(image(`mods/${MOD}/${MOON.file}`).absolute().left(mx * u).top(Math.round(my * u * stretch)).w(MOON.w * u).h(MOON.h * u));
+    els.push(...body(MOON, mx, my, "#dfe6ff0c"));
   } else {
-    const sx = 5, sy = sunset ? 4 : 2;
-    const halo = sunset ? "#ffcf8a40" : "#fff6d020";
-    els.push(box(sx - 2, sy, SUN.w + 4, SUN.h - 4, halo, 2), box(sx + 2, sy, SUN.w - 4, SUN.h + 4, halo, -2),
-      box(sx - 1, sy, SUN.w + 2, SUN.h + 2, halo, -1));
-    els.push(image(`mods/${MOD}/${SUN.file}`).absolute().left(sx * u).top(Math.round(sy * u * stretch)).w(SUN.w * u).h(SUN.h * u));
+    els.push(...body(SUN, 5, sunset ? 4 : 2, sunset ? "#ffcf8a40" : "#fff6d020"));
   }
   return els;
 }
