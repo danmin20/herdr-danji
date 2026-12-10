@@ -179,27 +179,44 @@ const ENCLOSURE = [
   "DDDDDDDDDDDDDDDDDDDDDDDDDD",
 ];
 const ENCLOSURE_SNOW = ["..wwwww.wwwwwwwww...wwwww.", "wwwwwwwwwwwwwwwwwwwwwwwwww"];
-// A big white mesh sack (마대) hung from the front rail by two straps, bulging with what it holds:
-// k straps, W mesh, x its shade, p q what shows through (bottles or cans).
-const SACK = [
-  ".k....k.",
-  ".k....k.",
-  ".k....k.",
-  ".kp.qpk.",
-  ".WWWWWW.",
-  "WppWqWpx",
-  "WppWqWpx",
-  "WWWWWWWx",
-  "WqWppWqx",
-  "WqWppWqx",
-  "WWWWWWWx",
-  "WpqWqpWx",
-  "WpqWqpWx",
-  ".WWWWWx.",
-  "..xxxx..",
+// What fills the enclosure's left side: a big clear plastic bag of PET bottles, some standing up
+// out of its mouth and more lying in it, and a wire cage of cans. The bag: B its edge, b its clear
+// blue film, p bottles, q a green-tinted one, c caps, L M labels. The cage: k wire, n N steel cans'
+// tops and sides, r R red ones, y Y gold ones.
+const BOTTLES = [
+  "..c....c",
+  "..p...p.",
+  ".ppp.pp.",
+  ".LLLMp..",
+  "BBBBBBBB",
+  "BbbppppB",
+  "BcpLLLLB",
+  "BbbppppB",
+  "BqqqqbbB",
+  "BMMMMqcB",
+  "BqqqqbbB",
+  "BbbppppB",
+  "BcpLLLLB",
+  "BbbppppB",
+  ".BBBBBB.",
 ];
-// Plastic bottles (clear and blue) and cans (steel and red).
-const SACKS = [["#cfe9f3", "#6fb0d8"], ["#c4c9cf", "#d8473c"]];
+const CANS = [
+  "........",
+  "..nn....",
+  "..NNrr..",
+  "..NNRR..",
+  "kkkkkkkk",
+  "knnrrnnk",
+  "kNNRRNNk",
+  "kNNRRNNk",
+  "krrnnyyk",
+  "kRRNNYYk",
+  "kRRNNYYk",
+  "knnyynnk",
+  "kNNYYNNk",
+  "kNNYYNNk",
+  ".kkkkkk.",
+];
 // A small sorting bin: L lid, B body, W label, D shade, K wheels.
 const BIN = [
   "LLLL",
@@ -227,7 +244,7 @@ const CARDBOARD_SNOW = [".wwwwww"];
 export const RECYCLING_BOX = { w: ENCLOSURE_W + 8, h: 21 };
 
 /** A recycling corner (34x19 cells under two rows kept for snow): a mesh-backed green enclosure
- *  holding two full sacks and two bins, with tied cardboard beside it; its lamp is lit after dark. */
+ *  holding a bag of bottles, a cage of cans and two bins, with tied cardboard beside it; its lamp is lit after dark. */
 export function recyclingView(u, { time = "day", winter = false } = {}) {
   const night = time === "night";
   const H = RECYCLING_BOX.h, top = 2, cx = ENCLOSURE_W + 1, cy = H - CARDBOARD.length;
@@ -241,10 +258,14 @@ export function recyclingView(u, { time = "day", winter = false } = {}) {
   // After dark the lamp lights the inside a little.
   if (night) kids.push(cells(u, 1, top + 3, ENCLOSURE_W - 2, ENCLOSURE.length - 4).bg("#fff3c814"));
   kids.push(cells(u, 0, top, ENCLOSURE_W, ENCLOSURE.length).children(paint(ENCLOSURE, pal, u)));
-  SACKS.forEach(([p, q], i) => {
-    const sp = { k: tone("#4a4f58", time), W: tone("#f2f2ee", time), x: tone("#c9ccd0", time), p: tone(p, time), q: tone(q, time) };
-    kids.push(cells(u, 1 + i * 8, top + 3, 8, SACK.length).children(paint(SACK, sp, u)));
-  });
+  const fill = {
+    B: tone("#5d9cc4", time), b: tone("#a8d5ec", time), p: tone("#eef8fc", time), q: tone("#cfeedd", time), c: tone("#2f6fc0", time),
+    L: tone("#4fae6a", time), M: tone("#d8473c", time), k: tone("#4a4f58", time),
+    n: tone("#eef1f4", time), N: tone("#a9b0b8", time), r: tone("#ec8a80", time), R: tone("#c8372e", time),
+    y: tone("#f5dc8a", time), Y: tone("#d9a52e", time),
+  };
+  kids.push(cells(u, 1, top + 3, 8, BOTTLES.length).children(paint(BOTTLES, fill, u)),
+    cells(u, 9, top + 3, 8, CANS.length).children(paint(CANS, fill, u)));
   BINS.forEach((c, i) => {
     const bp = { L: tone(mix(c, "#000000", 0.18), time), B: tone(c, time), W: tone("#f4f1e8", time), D: tone(mix(c, "#000000", 0.3), time), K: tone("#2a2c33", time) };
     kids.push(cells(u, 17 + i * 4, top + 17 - BIN.length, 4, BIN.length).children(paint(BIN, bp, u)));
