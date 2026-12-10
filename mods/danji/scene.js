@@ -34,8 +34,6 @@ const CHECK_EVERY = 60000;    // ms between sky checks
 const GLOW = 40 * 60000;      // the sunset sky lasts this long either side of sunrise and sunset
 const NIGHT_TINT = "#161c38";
 const DEFAULT_CARS = ["#e8ecf0", "#3f72b4", "#c9473b", "#454b55"];
-const SKY_DRIFT = 0.3;        // the far sky moves on screen at this share of the scroll
-const SKY_FOLLOW = 400;       // ms the sky keeps following the scroll after the last wheel event
 
 // ---------------------------------------------------------------- colors
 
@@ -335,11 +333,11 @@ function vehiclePalette(v, night) {
 
 // ---------------------------------------------------------------- the scene
 
-// get: the town, sky and season choices. scrollY: how far the sidebar has scrolled, in script px.
-export function createScene(cx, get, scrollY = () => 0) {
+// get: the town, sky and season choices.
+export function createScene(cx, get) {
   const st = {
     u: 0, width: 0,
-    sky: { want: "", drawn: "", town: null, night: false, sunset: false, shift: 0, kick: null, until: 0 },
+    sky: { want: "", drawn: "", town: null, night: false, sunset: false, above: 0, kick: null },
     resetKey: "", drawnKey: "",
     cars: [], laneAt: {}, seq: 0,
     checkAt: Date.now() + CHECK_EVERY,
@@ -432,38 +430,54 @@ export function createScene(cx, get, scrollY = () => 0) {
   }
   if (!checking()) cx.spawn((cx) => drive(cx));
 
-  // The far sky: stars, and the sun or the moon, in a view of its own so a scroll redraws only it.
+  // The far sky: stars, and the sun or the moon, in a view of its own. When the sidebar is taller
+  // than the building, the plain sky above the scene (`above` px) is sky too: the far sky stretches
+  // over it, keeping each star's and the moon's share of the height from the skyline up, so they
+  // stay spread over the whole sky instead of sliding down with the building.
   const sk = st.sky;
-  const shiftNow = () => {
-    let y = 0;
-    try { y = Number(scrollY()) || 0; } catch { y = 0; }
-    return Math.round(Math.max(0, y) * (1 - SKY_DRIFT));
-  };
   class FarSky extends View {
     render() {
-      const u = st.u, width = st.width;
+      const u = st.u, width = st.width, above = sk.above;
       sk.drawn = sk.want;
-      const clip = div().absolute().left(0).top(0).w(width).h(TOWN_H * u).overflow_hidden();
-      if (!sk.town || !u) return clip;
-      return clip.child(div().absolute().left(0).top(sk.shift).w(width).h(TOWN_H * u)
-        .children(farSky(sk.town, u, Math.ceil(width / u), sk.night, sk.sunset)));
+      const layer = div().absolute().left(0).top(0).w(width).h(TOWN_H * u + above);
+      if (!sk.town || !u) return layer;
+      return layer.children(farSky(sk.town, u, Math.ceil(width / u), sk.night, sk.sunset, (TOWN_H * u + above) / (TOWN_H * u)));
     }
   }
   const farView = cx.new(FarSky);
+  // A render can't redraw another view: it pokes this task, which sleeps with no timer until then.
   const poke = () => { const k = sk.kick; sk.kick = null; if (k) k(); };
-  // Sleeps with no timer until poked; then follows the scroll a frame at a time while it moves.
-  async function follow(cx) {
+  async function redrawSky(cx) {
     for (;;) {
-      if (Date.now() >= sk.until) await new Promise((res) => { sk.kick = res; });
-      const s = shiftNow();
-      if (s !== sk.shift) sk.until = Math.max(sk.until, Date.now() + 150);
-      if (s !== sk.shift || sk.want !== sk.drawn) { sk.shift = s; cx.notify(farView); }
-      if (Date.now() < sk.until) await cx.sleep(16);
+      await new Promise((res) => { sk.kick = res; });
+      cx.notify(farView);
     }
   }
-  if (!checking()) cx.spawn((cx) => follow(cx));
-  // The sidebar was scrolled: follow it for a while.
-  function scrolled() { sk.until = Date.now() + SKY_FOLLOW; poke(); }
+  if (!checking()) cx.spawn((cx) => redrawSky(cx));
+  // above: the plain sky over the scene, in px (the sidebar's spare height).
+  function setAbove(above) {
+    const a = Math.max(0, Math.round(above));
+    if (a === sk.above) return;
+    sk.above = a;
+    poke();
+  }
+
+  // The sky behind the sidebar's content, from its top down to the scene's ground: plain top color
+  // over the spare height (`above`), then bands two cells tall from the top color to the bottom one
+  // over the town band, and the far sky on top. The caller puts it first in the content (absolute at
+  // its top), so the town and the building cover it.
+  function skyLayer(u, width) {
+    const { town, sky } = want();
+    const wc = Math.ceil(width / u), above = sk.above;
+    const [top, bottom] = town.sky?.[sky] ?? town.sky?.day ?? ["#7fb7ea", "#cfe6f7"];
+    const bands = Math.ceil(TOWN_H / 2);
+    const els = [div().absolute().left(0).top(0).w(width).h(above).bg(top)];
+    for (let i = 0; i < bands; i++) {
+      els.push(div().absolute().left(0).top(above + i * 2 * u).w(wc * u).h(2 * u).bg(mix(top, bottom, i / (bands - 1))));
+    }
+    els.push(farView);
+    return div().id("danji-skylayer").absolute().left(0).top(0).w(width).h(above + TOWN_H * u).overflow_hidden().children(els);
+  }
 
   function height(u) { return (TOWN_H + STREET_H) * u; }
 
@@ -490,18 +504,12 @@ export function createScene(cx, get, scrollY = () => 0) {
     const box = (x, y, w, h, c) => div().absolute().left(x * u).top(y * u).w(w * u).h(h * u).bg(c);
     const els = [];
 
-    // Sky: bands two cells tall from the top color to the bottom one.
-    const [top, bottom] = town.sky?.[sky] ?? town.sky?.day ?? ["#7fb7ea", "#cfe6f7"];
-    const bands = Math.ceil(TOWN_H / 2);
-    for (let i = 0; i < bands; i++) els.push(box(0, i * 2, wc, 2, mix(top, bottom, i / (bands - 1))));
-
-    // The far sky (stars, the sun or the moon) on its own layer; redrawn when what it shows changes.
+    // The sky itself (its colors, stars, the sun or the moon) is skyLayer(), behind the whole sidebar.
     sk.town = town;
     sk.night = night;
     sk.sunset = sky === "sunset";
     sk.want = `${town.key}|${sky}|${u}|${width}`;
     if (sk.want !== sk.drawn) poke();
-    els.push(farView);
 
     // Two clouds drift to and fro by day.
     if (sky === "day") {
@@ -551,31 +559,33 @@ export function createScene(cx, get, scrollY = () => 0) {
     return div().id("scene").relative().overflow_hidden().flex_none().w(width).h(height(u)).children(els);
   }
 
-  return { render, height, scrolled };
+  return { render, height, setAbove, skyLayer };
 }
 
 // The far sky's pieces in cells of `u` px: still stars at night, spread over the whole width above
 // the skyline and clear of the moon, and the sun by day and at sunset or the moon at night, in the
-// top-left corner.
-function farSky(town, u, wc, night, sunset) {
-  const box = (x, y, w, h, c) => div().absolute().left(x * u).top(y * u).w(w * u).h(h * u).bg(c);
+// top-left corner. stretch: the layer's height over the town band's; each piece's top moves down by
+// it (its own size stays), so the pieces keep their share of the height.
+function farSky(town, u, wc, night, sunset, stretch = 1) {
+  // A box at cells (x, y) of the town band, then dx, dy more cells (unstretched) from there.
+  const box = (x, y, w, h, c, dy = 0) => div().absolute().left(x * u).top(Math.round(y * u * stretch) + dy * u).w(w * u).h(h * u).bg(c);
   const els = [];
   if (night) {
     for (const [x, y, big] of starSpots(town, wc)) {
       if (big) {
-        els.push(box(x - 1, y, 3, 1, "#c9d6ff88"), box(x, y - 1, 1, 3, "#c9d6ff88"), box(x, y, 1, 1, "#fff8dc"));
+        els.push(box(x - 1, y, 3, 1, "#c9d6ff88"), box(x, y, 1, 3, "#c9d6ff88", -1), box(x, y, 1, 1, "#fff8dc"));
       } else els.push(box(x, y, 1, 1, (x + y) % 3 ? "#e8eeffcc" : "#fff3c8"));
     }
     const mx = 6, my = 3, halo = "#dfe6ff0c";
-    els.push(box(mx - 2, my + 2, MOON.w + 4, MOON.h - 4, halo), box(mx + 2, my - 2, MOON.w - 4, MOON.h + 4, halo),
-      box(mx - 1, my - 1, MOON.w + 2, MOON.h + 2, halo));
-    els.push(image(`mods/${MOD}/${MOON.file}`).absolute().left(mx * u).top(my * u).w(MOON.w * u).h(MOON.h * u));
+    els.push(box(mx - 2, my, MOON.w + 4, MOON.h - 4, halo, 2), box(mx + 2, my, MOON.w - 4, MOON.h + 4, halo, -2),
+      box(mx - 1, my, MOON.w + 2, MOON.h + 2, halo, -1));
+    els.push(image(`mods/${MOD}/${MOON.file}`).absolute().left(mx * u).top(Math.round(my * u * stretch)).w(MOON.w * u).h(MOON.h * u));
   } else {
     const sx = 5, sy = sunset ? 4 : 2;
     const halo = sunset ? "#ffcf8a40" : "#fff6d020";
-    els.push(box(sx - 2, sy + 2, SUN.w + 4, SUN.h - 4, halo), box(sx + 2, sy - 2, SUN.w - 4, SUN.h + 4, halo),
-      box(sx - 1, sy - 1, SUN.w + 2, SUN.h + 2, halo));
-    els.push(image(`mods/${MOD}/${SUN.file}`).absolute().left(sx * u).top(sy * u).w(SUN.w * u).h(SUN.h * u));
+    els.push(box(sx - 2, sy, SUN.w + 4, SUN.h - 4, halo, 2), box(sx + 2, sy, SUN.w - 4, SUN.h + 4, halo, -2),
+      box(sx - 1, sy, SUN.w + 2, SUN.h + 2, halo, -1));
+    els.push(image(`mods/${MOD}/${SUN.file}`).absolute().left(sx * u).top(Math.round(sy * u * stretch)).w(SUN.w * u).h(SUN.h * u));
   }
   return els;
 }
