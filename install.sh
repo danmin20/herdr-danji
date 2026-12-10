@@ -39,7 +39,7 @@ command -v rsync >/dev/null || { echo "rsync가 필요합니다." >&2; exit 1; }
 
 run() { if [ $dry = 1 ]; then echo "  (dry-run) $*"; else "$@"; fi; }
 stamp="$(date +%Y%m%d-%H%M%S)"
-backup="$home/backups/herdr-danji-$stamp"
+backup="$home/backups/herdr-layout-danji-$stamp"
 backed=0
 keep() {  # keep <path relative to home>: move it into this run's backup folder
   run mkdir -p "$backup/$(dirname "$1")"

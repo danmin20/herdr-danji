@@ -759,7 +759,7 @@ A 260px dialog. It uses `knownAgents({on})`, `spaces()`, `run("tab.new", {space,
   `~/.config/herdr-app` (or `HERDR_APP_HOME`) and `rsync`.
   1. `rsync -a --delete` each `mods/*` into the Herdr home. It excludes `*.d.ts`, `jsconfig.json`,
      `__pycache__`, `.DS_Store` and `.draft.json`, and keeps an existing `sprites/face.json` and
-     `sprites/look.json`. A changed mod is first copied to `backups/herdr-danji-<stamp>/`.
+     `sprites/look.json`. A changed mod is first copied to `backups/herdr-layout-danji-<stamp>/`.
   2. Rerun `secretary.py` when `look.json` or `face.json` exists.
   3. Copy `layouts/danji.json` and `danji.svg`, backing them up if they differ.
   4. Merge `keys.json` with `python3`, asking before replacing a key bound to something else.

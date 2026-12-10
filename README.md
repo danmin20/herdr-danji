@@ -1,4 +1,4 @@
-# herdr-danji
+# herdr-layout-danji
 
 [Herdr](https://herdr.dev) 사이드바를 픽셀 아파트로 바꾸는 레이아웃입니다. 스페이스마다 한 층씩 생기고, 코딩 에이전트들이
 입주민으로 삽니다. 맨 위층에는 Claude Code 비서가 살아요. 밥도 주고 재울 수 있습니다.
@@ -11,12 +11,13 @@ agents as residents, and a Claude Code secretary living on the top floor.
 ## 설치
 
 ```sh
-git clone https://github.com/danmin20/herdr-danji && cd herdr-danji
+git clone https://github.com/danmin20/herdr-layout-danji && cd herdr-layout-danji
 ./install.sh --switch
 ```
 
 기존 설정은 `~/.config/herdr-app/backups/`에 백업해 두고, 겹치는 단축키가 있으면 물어봅니다. `--dry-run`으로 미리 볼 수 있어요.
-Herdr 에이전트한테 "github.com/danmin20/herdr-danji 모드 추가해줘"라고 해도 됩니다.
+Herdr 에이전트한테 "github.com/danmin20/herdr-layout-danji 레이아웃 추가해줘"라고 해도 됩니다.
+사이드바에 아파트만 넣고 싶다면 모드 [herdr-mod-danji](https://github.com/danmin20/herdr-mod-danji)를 쓰세요.
 
 필요한 것:
 
