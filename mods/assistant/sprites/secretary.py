@@ -13,9 +13,9 @@ import os
 PALETTE = {
     "o": "#F7C6A3",  # face and hands (peach); a cat's or dog's fur (each face sets its own)
     "p": "#2E3A5C",  # trousers (each outfit sets its own)
-    "k": "#2B2D36",  # pen tip
+    "k": "#2B2D36",  # the work glasses' frames, the pen tip
     "e": "#3A2A33",  # eye
-    "l": "#EAF2FF",  # (unused: the old glasses' lenses; the face editor still lists it)
+    "l": "#EAF2FF",  # the work glasses' lenses
     "x": "#FFFFFF",  # white (free for the face editor: a shine in an eye)
     "y": "#F59A9A",  # blush
     "m": "#9A4A3A",  # mouth
@@ -52,8 +52,7 @@ BODY = [
 ]
 
 # The heads (rows 0-9), kept simple: a shape of hair (or ears), dot eyes, pink cheeks, a small mouth.
-# Eyes and mouth are left as the face's own color; poses draw them. extra: cells drawn beside the body
-# (long hair falling past the collar).
+# Eyes and mouth are left as the face's own color; poses draw them. extra: cells drawn beside the body.
 FACES = {
     "man": {
         "title": "Man",
@@ -73,18 +72,17 @@ FACES = {
     "woman": {
         "title": "Woman",
         "rows": [
-            "........................",  # 0
-            "......hhhhhhhhhhhh......",  # 1
-            ".....hhhhhhhhhhhhhh.....",  # 2
-            "....hhhhhhhhhhhhhhhh....",  # 3  full bangs
-            "....hhoooooooooooohh....",  # 4  long hair down both sides
-            "....hhoooooooooooohh....",  # 5
-            "....hhoooooooooooohh....",  # 6
-            "....hhoooooooooooohh....",  # 7
-            "....hhoooooooooooohh....",  # 8
-            "....hh.oooooooooo.hh....",  # 9
+            "..........hhhh..........",  # 0  a bun on top
+            ".........hhhhhh.........",  # 1
+            "......hhhhhhhhhhhh......",  # 2  hair pulled up
+            ".....hhhhhhhhhhhhhh.....",  # 3
+            ".....hhoooooooooohh.....",  # 4  a fringe parted in the middle
+            ".....hooooooooooooh.....",  # 5  eyes
+            ".....oooooooooooooo.....",  # 6
+            ".....oooooooooooooo.....",  # 7  cheeks
+            ".....oooooooooooooo.....",  # 8  mouth
+            "......oooooooooooo......",  # 9
         ],
-        "extra": [(4, 10, "h"), (19, 10, "h")],
     },
     "cat": {
         "title": "Cat",
@@ -132,7 +130,7 @@ MOUTHS = {
 }
 
 def head(face, eyes="open", mouth="smile"):
-    """A face's rows 0-9 with its eyes (open, side: glancing at the clipboard, closed) and mouth."""
+    """A face's rows 0-9 with its eyes (open, side: glancing right, closed) and mouth."""
     g = fix(FACES[face]["rows"])
     for ex, ey in EYES:
         if eyes == "open":
@@ -185,9 +183,17 @@ def whole(face, eyes="open", mouth="smile"):
 def idle(face):
     return whole(face)
 
+# The glasses it puts on to work: two square frames round the eyes, a bridge, the temples.
+def glasses(g):
+    for x0 in (6, 13):
+        put(g, [(x, y) for x in range(x0, x0 + 5) for y in (4, 7)] + [(x0, 5), (x0, 6), (x0 + 4, 5), (x0 + 4, 6)], "k")
+        put(g, [(x, y) for x in range(x0 + 1, x0 + 4) for y in (5, 6) if g[y][x] != "e"], "l")
+    put(g, [(11, 5), (12, 5), (5, 5), (18, 5)], "k")
+
 def working(face):
-    # eyes on the clipboard, a flat focused mouth, a pen writing
-    g = whole(face, "side", "flat")
+    # glasses on (the eyes in the middle of the lenses), a flat focused mouth, a pen writing
+    g = whole(face, "open", "flat")
+    glasses(g)
     put(g, [(23, 9), (22, 10), (21, 11)], "q")
     put(g, [(20, 12)], "k")
     return g
