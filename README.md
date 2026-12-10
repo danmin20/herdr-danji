@@ -1,10 +1,12 @@
-# herdr-mods
+# herdr-danji
 
-[Herdr](https://herdr.dev)용 모드 모음입니다. 늘 켜져 있는 Claude Code **비서**(밥 주고, 옷 입히고, 재울 수 있어요),
-GitHub PR 패널, Jira 패널, 모델 바, 모델 프리셋이 들어 있습니다.
+[Herdr](https://herdr.dev)용 레이아웃 **Danji**와 모드 모음입니다. 사이드바의 픽셀 아파트(스페이스마다 한 층, 에이전트가
+입주민), 늘 켜져 있는 Claude Code **비서**(밥 주고, 옷 입히고, 재울 수 있어요), GitHub PR 패널, Jira 패널, 모델 바,
+모델 프리셋이 들어 있습니다.
 
-Herdr mods: an always-on Claude Code secretary in a pixel office that you can feed, dress and put to bed,
-plus GitHub PR / Jira panels, a model bar and model presets. The UI is in English.
+Herdr layout and mods: a pixel apartment building in the sidebar (a floor per space, your coding agents
+as residents), an always-on Claude Code secretary in a pixel office that you can feed, dress and put to
+bed, plus GitHub PR / Jira panels, a model bar and model presets. The UI is in English.
 
 ![비서의 사무실](preview.png)
 
@@ -12,6 +14,7 @@ plus GitHub PR / Jira panels, a model bar and model presets. The UI is in Englis
 
 | 모드 | 하는 일 |
 |---|---|
+| `danji` | 사이드바 아파트: 도시(서울·시골·도쿄·라스베이거스·뉴욕·런던)에 따라 건물이 바뀌고, 하늘은 실제 일출·일몰, 계절은 날짜를 따름. 스페이스마다 한 층, 에이전트는 일하면 책상, 쉬면 침대 |
 | `assistant` | 비서: 늘 켜져 있는 Claude Code 세션. 아침 브리핑, 업무 확인, 다른 세션이 끝나거나 나를 기다리면 알림. 밥 주기·옷 갈아입히기·재우기·쓰다듬기 |
 | `github-prs` | 내 PR 패널 (`gh`): 열린 PR과 최근 머지된 PR, CI·리뷰 상태, Jira 키 칩 |
 | `jira` | 나에게 배정된 미완료 Jira 이슈 패널 (상태·에픽별 묶기, PR 배지) |
@@ -22,9 +25,15 @@ plus GitHub PR / Jira panels, a model bar and model presets. The UI is in Englis
 
 ## 설치
 
-`mods/` 안의 폴더를 `~/.config/herdr-app/mods/`에 복사한 뒤 레이아웃에 블록을 넣습니다. Herdr 에이전트에게
-"github.com/danmin20/herdr-mods 모드 추가해줘"라고 하면 지금 레이아웃에 맞춰 넣어 줍니다.
+```sh
+git clone https://github.com/danmin20/herdr-danji && cd herdr-danji
+./install.sh --switch     # 모드·레이아웃·단축키를 넣고 Danji 레이아웃으로 바꿈 (--dry-run: 미리 보기)
+```
 
+`install.sh`는 덮어쓰지 않습니다. 바뀌는 모드·레이아웃·`keys.json`은 먼저 `~/.config/herdr-app/backups/`에 백업하고,
+이미 쓰는 단축키와 겹치면 물어봅니다. 비서 얼굴(`face.json`)은 그대로 둡니다.
+
+Herdr 에이전트에게 "github.com/danmin20/herdr-danji 모드 추가해줘"라고 해도 지금 레이아웃에 맞춰 넣어 줍니다.
 직접 넣을 때는 `~/.config/herdr-app/layouts/<레이아웃>.json`에 아래 블록을 더합니다.
 
 ```jsonc
@@ -66,6 +75,15 @@ Cmd-Shift-T는 예전처럼 바로 새 탭을 엽니다. 이 파일을 한 번 �
   ```json
   "statusLine": { "type": "command", "command": "/Users/<you>/.config/herdr-app/mods/quickbar/claude-status.sh" }
   ```
+
+## Danji
+
+- 도시를 고르면 건물이 따라 바뀝니다: 서울 아파트, 시골 기와집, 도쿄 맨션(건물 앞 자판기·자전거), 뉴욕 브라운스톤,
+  런던 테라스. 서울 건물 앞에는 분리수거장이 있습니다. 도시 칩(왼쪽 위)이나 팔레트 `Danji: Town, sky and season`.
+- 맨 위 층은 비서 사무실, 그 아래로 스페이스마다 한 층. 확인이 필요한 층이 위로 올라옵니다. 빈 층은 접힙니다.
+- 입주민은 각 코딩 에이전트의 마스코트·아이콘 모양(Claude의 Claw'd, Codex, Gemini, Cursor, Kiro, OpenCode, Copilot,
+  Amp, Pi)입니다. 일하면 책상, 확인이 필요하면 "!", 끝나면 만세, 쉬면 침대.
+- 그림은 `mods/danji/tools/*.py`가 만듭니다(`towns.py` 도시, `building.py` 건물, `residents.py` 입주민).
 
 ## 비서
 

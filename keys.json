@@ -1,0 +1,6 @@
+{
+  "global": {
+    "cmd-t": "mod.open:new-tab",
+    "cmd-shift-t": "tab.new"
+  }
+}

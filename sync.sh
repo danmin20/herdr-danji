@@ -4,7 +4,7 @@
 set -eu
 src="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 here="$(cd "$(dirname "$0")" && pwd)"
-MODS="assistant quickbar github-prs jira model-presets face-editor new-tab"
+MODS="assistant quickbar github-prs jira model-presets face-editor new-tab danji"
 for m in $MODS; do
   rsync -a --delete \
     --exclude '*.d.ts' --exclude jsconfig.json --exclude __pycache__ --exclude .DS_Store --exclude .input.json --exclude .draft.json \

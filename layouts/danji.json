@@ -1,0 +1,115 @@
+{
+  "id": "root",
+  "title": "Danji",
+  "preview": "layouts/danji.svg",
+  "type": "row",
+  "titlebar": "none",
+  "traffic_lights": [12, 16],
+  "terminal_padding": [14, 12],
+  "divider": { "width": 1, "color": "border" },
+  "options": {
+    "agents_list": {
+      "kind": "switch",
+      "label": "Agents list",
+      "description": "The list of agents under the building.",
+      "default": true,
+      "set": { "off": { "agents": { "hidden": true } } }
+    },
+    "work_panels": {
+      "kind": "switch",
+      "label": "Work panels",
+      "description": "My pull requests and Jira issues on the right.",
+      "default": true,
+      "set": { "off": { "side": { "hidden": true } } }
+    }
+  },
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "size": { "px": 280 },
+      "min": 44,
+      "max": 480,
+      "children": [
+        { "id": "sidebar-top", "type": "block", "content": { "mod": "sheet-side", "props": { "part": "top" } }, "size": { "px": 46 } },
+        {
+          "id": "sidebar-lists",
+          "type": "column",
+          "children": [
+            { "id": "spaces", "type": "block", "content": { "mod": "danji" }, "size": { "weight": 2 }, "min": 120 },
+            { "id": "agents", "type": "block", "content": { "mod": "sheet-side", "props": { "part": "agents" } }, "size": { "weight": 1 }, "min": 90 }
+          ]
+        },
+        { "id": "sidebar-footer", "type": "block", "content": { "mod": "sheet-side", "props": { "part": "foot" } }, "size": { "px": 32 } }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "children": [
+        { "id": "tabs", "type": "block", "content": { "mod": "sheet-tabs" }, "size": { "px": 46 } },
+        {
+          "id": "work-body",
+          "type": "row",
+          "floating": [
+            { "id": "assistant", "content": { "mod": "assistant" }, "edge": "right", "align": "end", "peek": 58 }
+          ],
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "header": { "content": { "mod": "sheet-pane" }, "program_background": true, "height": 32 },
+                  "background": "background",
+                  "border": { "width": 1, "color": "border" },
+                  "focus": { "width": 1, "color": "accent" },
+                  "radius": 10,
+                  "gap": 4,
+                  "lone": true
+                }
+              }
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "size": { "px": 368 },
+              "min": 280,
+              "max": 900,
+              "hidden": true,
+              "children": [
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "children": [
+                    { "id": "files", "type": "block", "content": { "mod": "files" } },
+                    { "id": "changes", "type": "block", "content": { "mod": "changes" } }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "side",
+              "type": "column",
+              "size": { "px": 340 },
+              "children": [
+                { "id": "prs", "type": "block", "content": { "mod": "github-prs" }, "size": { "weight": 3 } },
+                { "id": "jira", "type": "block", "content": { "mod": "jira" }, "size": { "weight": 2 } }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "status-row",
+          "type": "row",
+          "size": { "px": 28 },
+          "children": [
+            { "id": "quickbar", "type": "block", "content": { "mod": "quickbar", "props": { "bare": true } }, "size": { "px": 380 } },
+            { "id": "status", "type": "block", "content": { "mod": "workspace-status" }, "size": { "weight": 1 } }
+          ]
+        }
+      ]
+    }
+  ]
+}

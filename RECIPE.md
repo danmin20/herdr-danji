@@ -1,3 +1,30 @@
+# Danji: a pixel apartment, a secretary and work panels
+
+The **Danji** layout (`layouts/danji.json`): the shipped sidebar's top and agents parts around a
+pixel apartment building (`danji`), the shipped tabs and pane header, a PR and a Jira panel on the
+right, and a model bar in the status row. Below the building sections, the secretary and the panels.
+
+## Danji, the building
+
+- **Block** `danji` in the sidebar's `spaces` spot (any width; it scrolls when taller than its
+  block). Top to bottom: a town chip and agent counts, the town scene (skyline, sky by the real
+  sunrise and sunset of the town, season by the date, a road with cars), the building's roof, the
+  secretary's office floor (`office.js`, a verbatim copy of the assistant's, registered in
+  `assistant.hosts`), one floor per space with its name plate (spaces that need you first), folded
+  empty floors, the lobby.
+- **Towns and buildings**: seoul -> a Korean apartment with a recycling station by the door,
+  countryside -> a Japanese minka, tokyo -> an orange mansion with vending machines and bikes by the
+  door, newyork and lasvegas -> a brownstone, london -> a terrace.
+- **Residents**: one per agent, drawn after its agent's mascot or icon (`KIND_OF` maps Herdr's agent
+  keys; unknown agents get a plain character) in four variants (plain, bow, scarf, glasses) and four
+  states: at the desk (working, monitor lit), a red "!" (needs you), arms up with confetti (done),
+  asleep in bed (idle). Clicking one focuses its pane.
+- **Commands** (`danji.`): `menu`, `next-town`, `next-sky`, `next-season`, `toggle-empty`,
+  `set-town-<key>`, `set-sky-<auto|day|sunset|night>`, `set-season-<auto|spring|summer|autumn|winter>`.
+  Choices live in the mod's localStorage.
+- **Art** from `mods/danji/tools/`: `towns.py` (town parts as icons/town-*.svg and towns.js),
+  `building.py` (art/), `residents.py` (sprites/ and residents.js). Run them after editing.
+
 # Secretary and work panels
 
 An always-on Claude Code session drawn as a pixel secretary in a small office with a bed, a desk and a

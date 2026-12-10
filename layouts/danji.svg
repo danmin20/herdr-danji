@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <rect width="320" height="200" rx="8" fill="#1d2029"/>
+  <!-- sidebar: brand, the Danji building in its town, agents, footer -->
+  <rect x="0" y="0" width="84" height="200" rx="8" fill="#23262f"/>
+  <rect x="8" y="8" width="40" height="6" rx="3" fill="#4b5060"/>
+  <rect x="6" y="20" width="72" height="34" fill="#8fc4ec"/>
+  <rect x="6" y="44" width="72" height="10" fill="#b9d6ea"/>
+  <rect x="10" y="30" width="4" height="16" fill="#e8eef3"/>
+  <rect x="9" y="27" width="6" height="4" fill="#e85a4f"/>
+  <rect x="58" y="26" width="6" height="20" fill="#dfe6ee"/>
+  <rect x="6" y="54" width="72" height="4" fill="#4a4f5c"/>
+  <rect x="12" y="58" width="60" height="70" fill="#f1e8d6"/>
+  <rect x="12" y="58" width="4" height="70" fill="#e07a5f"/>
+  <rect x="30" y="61" width="24" height="5" fill="#2e3a5c"/>
+  <rect x="18" y="69" width="50" height="14" fill="#dce6da"/>
+  <rect x="18" y="87" width="50" height="11" fill="#eef3f6"/>
+  <rect x="22" y="90" width="7" height="6" fill="#d97757"/>
+  <rect x="34" y="90" width="7" height="6" fill="#5b6cf0"/>
+  <rect x="18" y="102" width="50" height="11" fill="#eef3f6"/>
+  <rect x="24" y="105" width="7" height="6" fill="#3b7de0"/>
+  <rect x="34" y="117" width="18" height="11" fill="#9ccbe8"/>
+  <rect x="10" y="128" width="64" height="3" fill="#bfc4cc"/>
+  <rect x="8" y="138" width="66" height="5" rx="2.5" fill="#3a3e4a"/>
+  <rect x="8" y="148" width="58" height="5" rx="2.5" fill="#3a3e4a"/>
+  <rect x="8" y="158" width="62" height="5" rx="2.5" fill="#3a3e4a"/>
+  <rect x="8" y="184" width="30" height="6" rx="3" fill="#3a3e4a"/>
+  <!-- tabs -->
+  <rect x="92" y="8" width="44" height="10" rx="4" fill="#3a3e4a"/>
+  <rect x="140" y="8" width="44" height="10" rx="4" fill="#2b2e38"/>
+  <!-- terminal -->
+  <rect x="92" y="24" width="140" height="150" rx="6" fill="#16181f" stroke="#3a3e4a"/>
+  <rect x="100" y="34" width="70" height="4" rx="2" fill="#5e6474"/>
+  <rect x="100" y="44" width="96" height="4" rx="2" fill="#4b5060"/>
+  <rect x="100" y="54" width="54" height="4" rx="2" fill="#4b5060"/>
+  <rect x="100" y="64" width="84" height="4" rx="2" fill="#4b5060"/>
+  <rect x="100" y="160" width="8" height="6" fill="#d97757"/>
+  <!-- PR and Jira panels -->
+  <rect x="238" y="24" width="76" height="86" rx="6" fill="#23262f"/>
+  <rect x="244" y="32" width="36" height="5" rx="2.5" fill="#5e6474"/>
+  <rect x="244" y="44" width="62" height="4" rx="2" fill="#3a3e4a"/>
+  <rect x="244" y="54" width="54" height="4" rx="2" fill="#3a3e4a"/>
+  <rect x="244" y="64" width="60" height="4" rx="2" fill="#3a3e4a"/>
+  <rect x="238" y="116" width="76" height="58" rx="6" fill="#23262f"/>
+  <rect x="244" y="124" width="30" height="5" rx="2.5" fill="#5e6474"/>
+  <rect x="244" y="136" width="58" height="4" rx="2" fill="#3a3e4a"/>
+  <rect x="244" y="146" width="50" height="4" rx="2" fill="#3a3e4a"/>
+  <!-- status row: model bar -->
+  <rect x="92" y="182" width="90" height="10" rx="4" fill="#2b2e38"/>
+  <rect x="96" y="185" width="22" height="4" rx="2" fill="#d97757"/>
+  <rect x="122" y="185" width="16" height="4" rx="2" fill="#5e6474"/>
+</svg>
