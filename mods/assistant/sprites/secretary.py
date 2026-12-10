@@ -13,9 +13,9 @@ import os
 PALETTE = {
     "o": "#F7C6A3",  # face and hands (peach); a cat's or dog's fur (each face sets its own)
     "p": "#2E3A5C",  # trousers (each outfit sets its own)
-    "k": "#2B2D36",  # the work glasses' frames, the pen tip
+    "k": "#1F2229",  # the work sunglasses' frames, the pen tip
     "e": "#3A2A33",  # eye
-    "l": "#EAF2FF",  # the work glasses' lenses
+    "l": "#3B4252",  # the work sunglasses' dark lenses
     "x": "#FFFFFF",  # white (free for the face editor: a shine in an eye)
     "y": "#F59A9A",  # blush
     "m": "#9A4A3A",  # mouth
@@ -183,15 +183,17 @@ def whole(face, eyes="open", mouth="smile"):
 def idle(face):
     return whole(face)
 
-# The glasses it puts on to work: two square frames round the eyes, a bridge, the temples.
+# The sunglasses it puts on to work: two square frames, dark lenses over the eyes with a glint in
+# each, a bridge, the temples.
 def glasses(g):
     for x0 in (6, 13):
         put(g, [(x, y) for x in range(x0, x0 + 5) for y in (4, 7)] + [(x0, 5), (x0, 6), (x0 + 4, 5), (x0 + 4, 6)], "k")
-        put(g, [(x, y) for x in range(x0 + 1, x0 + 4) for y in (5, 6) if g[y][x] != "e"], "l")
+        put(g, [(x, y) for x in range(x0 + 1, x0 + 4) for y in (5, 6)], "l")
+        put(g, [(x0 + 1, 5)], "x")
     put(g, [(11, 5), (12, 5), (5, 5), (18, 5)], "k")
 
 def working(face):
-    # glasses on (the eyes in the middle of the lenses), a flat focused mouth, a pen writing
+    # sunglasses on, a flat focused mouth, a pen writing
     g = whole(face, "open", "flat")
     glasses(g)
     put(g, [(23, 9), (22, 10), (21, 11)], "q")
