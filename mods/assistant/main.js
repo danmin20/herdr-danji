@@ -3,8 +3,9 @@
 // without one, as a character the person can drop anywhere in the window. It's also a pet (pet.js):
 // in the office the person clicks the bed (sleep / wake up), the desk (work a while) or the table (eat
 // what it needs) and it goes there; the card (palette, or the right-click menu) feeds, dresses, pats
-// and puts it to bed too. Right-click the secretary (the character, or the office wherever it's drawn)
-// for its menu: Edit (the face editor, the face-editor mod) and Notes and care (the card).
+// and puts it to bed too. Right-click the secretary (the character, or in the office wherever it's
+// drawn) for its menu: Edit (the face editor, the face-editor mod), Room interior and Notes and care
+// (the card). Right-click the rest of the office for the room's interior.
 //
 // One mod, six copies, told apart by props():
 //   - engine    (no props): a floating block in the layout (id "assistant"). Draws nothing; keeps the
@@ -15,16 +16,20 @@
 //                window where the layout has no office.
 //   - room      ({ room: true }): the office block (office.js draws it). Click the secretary or the wall:
 //                the chat, opened beside it; the bed, the desk, the table: what they do. Right-click:
-//                the menu.
+//                the secretary's menu on the secretary, the interior anywhere else.
 //   - character ({ character: true }): a frameless window ("assistant-character", kept), dragged
 //                anywhere and left where dropped. Click: the chat. Right-click: the menu.
 //   - menu      ({ menu: true }): the right-click popup at the pointer: Edit (run mod.open face-editor,
 //                like the palette's "Secretary: edit face") and Notes and care (the card).
+//   - interior  ({ interior: true }): the room's right-click popup: a wall, floor, bed, desk and table
+//                to pick from (sprites/room.json), kept in shared "assistant.room".
 //   - card      ({ card: true, notes }): a popup with the status, the recent notes in full and buttons.
 //   - bar       ({ bar: true }): the chat window's title bar.
 // Shared state: "assistant.chat" (open chat window id), "assistant.seen" (notes read up to),
 // "assistant.stopped" (the person turned it off), "assistant.floor" (the office's rect, logical px,
 // set by whatever draws it), "assistant.unread" ({ count, warn }), "assistant.pet" (pet.js),
+// "assistant.room" (the interior picked: { wall, floor, bed, desk, table }), "assistant.roomArt"
+// (sprites/room.json, read by the engine, for whatever draws the office),
 // "assistant.hosts" (names of other mods whose layout block draws the office too, with a copy of
 // office.js; each adds its own name, and the character then stays hidden where one is in the layout).
 //
@@ -61,6 +66,7 @@ const CHARACTER_W = 52, CHARACTER_H = 42;
 // The right-click menu's items (danji's floor menu has the same look).
 const MENU = [
   { key: "edit", title: "Edit", tip: "Edit the secretary's face" },
+  { key: "room", title: "Room interior", tip: "Change the wall, floor, bed, desk and table" },
   { key: "care", title: "Notes and care", tip: "Status, the recent notes, and care" },
 ];
 const MENU_W = 196, MENU_ROW = 26, MENU_PAD = 6;
@@ -85,6 +91,13 @@ const readJson = async (path) => { try { return JSON.parse(await readTextFile(pa
 const openMenu = () => openOverlay({ mod: NAME, kind: "popup", width: MENU_W,
   height: MENU.length * MENU_ROW + 2 * MENU_PAD + 2, props: { menu: true } });
 
+// The interior popup: a row of choices per piece of the room.
+const PIECES = [["wall", "Wall"], ["floor", "Floor"], ["bed", "Bed"], ["desk", "Desk"], ["table", "Table"]];
+const INTERIOR_W = 470, INTERIOR_ROW = 46, INTERIOR_PAD = 10;
+const openInterior = () => openOverlay({ mod: NAME, kind: "popup", width: INTERIOR_W,
+  height: PIECES.length * INTERIOR_ROW + 2 * INTERIOR_PAD + 2, props: { interior: true } });
+const ROOM_JSON = () => `${appHome()}/mods/${NAME}/sprites/room.json`;
+
 // The assistant's terminal, if it is running.
 const self = () => terminals().find((t) => t.name === NAME && t.state === "live") ?? null;
 const stopped = () => shared("assistant.stopped") === true;
@@ -96,12 +109,18 @@ const STATUS_TEXT = { working: "Working", idle: "Idle", done: "Idle", blocked: "
 export default class Assistant extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
-    this.role = pr.bar ? "bar" : pr.menu ? "menu" : pr.card ? "card" : pr.character ? "character" : pr.room ? "room" : "engine";
+    this.role = pr.bar ? "bar" : pr.menu ? "menu" : pr.interior ? "interior" : pr.card ? "card" : pr.character ? "character" : pr.room ? "room" : "engine";
     this.notes = [];
     this.statuses = {};
     this.events = [];
     this.sentEvents = 0;
     this.starting = false;
+    if (this.role === "interior") {
+      this.handle = cx.focus_handle();
+      this.handle.focus();
+      if (!shared("assistant.roomArt")) cx.spawn(async (cx) => { const a = await readJson(ROOM_JSON()); if (a) setShared("assistant.roomArt", a); cx.notify(); });
+      return;
+    }
     if (this.role === "menu") {
       this.handle = cx.focus_handle();
       this.handle.focus();
@@ -141,6 +160,8 @@ export default class Assistant extends View {
     cx.spawn(async (cx) => {
       await exec("/bin/mkdir", ["-p", NOTES_DIR()]).catch(() => null);
       this.roomMode = hasRoom();
+      const art = await readJson(ROOM_JSON());
+      if (art) setShared("assistant.roomArt", art);
       await this.placeCharacter();
       if (!stopped()) await this.ensure(cx);
       for (;;) {
@@ -154,6 +175,11 @@ export default class Assistant extends View {
         if (c === "chat") await this.toggleChat();
         else if (c === "card") await this.openCard();
         else if (c === "menu") openMenu();
+        else if (c === "interior") openInterior();
+        else if (c.startsWith("room-")) { // room-<piece>-<key>: pick a piece of the interior
+          const [, kind, key] = c.match(/^room-(\w+)-(\w+)$/) ?? [];
+          if (kind) setShared("assistant.room", { ...(shared("assistant.room") ?? {}), [kind]: key });
+        }
         else if (c === "brief") await this.ask("[자동] 아침 브리핑", cx);
         else if (c === "check") await this.ask("[자동] 업무 확인", cx);
         else if (c === "start") { setShared("assistant.stopped", false); await this.ensure(cx); }
@@ -410,6 +436,7 @@ export default class Assistant extends View {
   render() {
     if (this.role === "bar") return this.renderBar();
     if (this.role === "menu") return this.renderMenu();
+    if (this.role === "interior") return this.renderInterior();
     if (this.role === "card") return this.renderCard();
     if (this.role === "character") return this.renderCharacter();
     if (this.role === "room") return this.renderRoom();
@@ -467,19 +494,20 @@ export default class Assistant extends View {
       .bg("#ffffff").border(1).border_color("#3a3f47").rounded(3)
       .text_size(10.5).font_semibold().text_color("#2b2d36").truncate().child(officeLabel(Boolean(a), status, p, unread)));
     return v_flex().id("assistant-room").size_full().px(8).py(6).gap(4).justify_end().cursor_pointer()
-      .tooltip(a ? "Click the secretary to chat · Click the bed, desk or table · Right-click: menu" : "The secretary is off · click to start · Right-click: menu")
+      .tooltip(a ? "Click the secretary to chat · Click the bed, desk or table · Right-click: room interior" : "The secretary is off · click to start · Right-click: room interior")
       .on_size_change((size, cx) => {
         const w = size.width / zoom();
         if (Math.abs((this.roomW ?? 0) - w) >= 1) { this.roomW = w; cx.notify(); }
       })
       .on_mouse_move((e) => this.remember(e.bounds))
       .on_mouse_down("left", (e) => this.remember(e.bounds))
-      .on_mouse_down("right", (e, cx) => { cx.stop_propagation(); this.remember(e.bounds); openMenu(); })
+      .on_mouse_down("right", (e, cx) => { cx.stop_propagation(); this.remember(e.bounds); openInterior(); })
       .on_click(talk)
       .child(plate)
       .child(div().w_full().p(2).rounded(3).bg("#b8c2cf")
         .child(officeView({ u, live: Boolean(a), status, pet: p, unread,
-          on: { bed: () => care.bed(), desk: () => care.work(), table: () => care.meal(), person: talk } })));
+          room: shared("assistant.room") ?? {}, art: shared("assistant.roomArt"),
+          on: { bed: () => care.bed(), desk: () => care.work(), table: () => care.meal(), person: talk, menu: () => openMenu() } })));
   }
 
   // The office block's rect in logical px, for the chat and the card to open beside.
@@ -528,6 +556,7 @@ export default class Assistant extends View {
       closeOverlay(props().overlay);
       if (it.key === "edit") run("mod.open", { name: "face-editor" });
       else if (it.key === "care") run("assistant.card");
+      else if (it.key === "room") openInterior();
     };
     const move = (e, cx) => {
       if (e.key === "down") this.at = (this.at + 1) % MENU.length;
@@ -545,6 +574,32 @@ export default class Assistant extends View {
         .hover((st) => st.bg(t.hover))
         .on_click(() => pick(it))
         .child(div().child(it.title))));
+  }
+
+  // The interior: for each piece of the room, its choices; the one in the room is marked. A pick
+  // changes the room at once and leaves the popup open to try others.
+  renderInterior() {
+    const t = theme();
+    const art = shared("assistant.roomArt") ?? {};
+    const room = shared("assistant.room") ?? {};
+    const pick = (kind, key) => setShared("assistant.room", { ...(shared("assistant.room") ?? {}), [kind]: key });
+    return v_flex().id("assistant-interior").track_focus(this.handle)
+      .on_key_down((e) => { if (e.key === "escape") closeOverlay(props().overlay); })
+      .size_full().p(INTERIOR_PAD).bg(t.popover).text_size(12)
+      .children(PIECES.map(([kind, label]) => {
+        const list = art[`${kind}s`] ?? [];
+        const now = list.find((e) => e.key === room[kind])?.key ?? list[0]?.key;
+        return v_flex().h(INTERIOR_ROW).gap(3)
+          .child(div().text_size(11).text_color(t.muted).child(label))
+          .child(h_flex().gap(4).children(list.map((e) => div().id(`room-${kind}-${e.key}`).h(22).px(8).flex().items_center()
+            .rounded(5).border(1).cursor_pointer()
+            .border_color(e.key === now ? t.accent ?? t.foreground : t.border)
+            .text_color(e.key === now ? t.foreground : t.muted)
+            .when(e.key === now, (el) => el.bg(t.selected))
+            .hover((st) => st.bg(t.hover).text_color(t.foreground))
+            .on_click(() => pick(kind, e.key))
+            .child(e.title))));
+      }));
   }
 
   // Care: the three meters, then food, clothes, a pat and sleep. Food, a pat and sleep close the

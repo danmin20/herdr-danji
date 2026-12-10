@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the 비서's care pictures: food-{rice,coffee,snack}.svg and heart.svg (the sleeper is secretary.py's
-sleep pose under room.py's quilt.svg). Run: python3 care.py. width/height 8x the viewBox (Herdr draws an SVG crisp only at that size)."""
+sleep pose under the bed's quilt, room-quilt-<bed>.svg). Run: python3 care.py. width/height 8x the viewBox (Herdr draws an SVG crisp only at that size)."""
 import os
 
 def draw(w, h, paint):

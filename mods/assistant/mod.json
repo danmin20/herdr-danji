@@ -13,6 +13,11 @@
       "words": "secretary assistant notes 비서 알림 메뉴"
     },
     {
+      "title": "Secretary: room interior",
+      "command": "assistant.interior",
+      "words": "secretary assistant room interior wall floor bed desk table kotatsu 비서 방 인테리어 꾸미기 벽 바닥 침대 책상 식탁 코타츠"
+    },
+    {
       "title": "Secretary: morning briefing",
       "command": "assistant.brief",
       "words": "secretary assistant brief 브리핑"
