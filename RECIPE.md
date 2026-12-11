@@ -532,7 +532,7 @@ lit at night while anyone in it is not idle.
   - New session opens `claude --model <m> --effort <e>` in a new tab.
   - Keys 1–4 apply a preset, or start a new session when there is no Claude session. Esc closes.
   - The palette also has a "New Claude session: <preset>" entry for each preset.
-- **new-tab** (Cmd-T; Cmd-Shift-T still opens a plain new tab at once):
+- **new-tab** (Cmd-T):
   - Keys 1–9 or a row's letter open that row. T is Terminal; an agent's letter is its first letter
     when no other row has it.
   - Up and Down move the highlight, Enter opens, Esc closes.
@@ -542,6 +542,16 @@ lit at night while anyone in it is not idle.
     Claude Code before the first check, and refreshes in the background with `knownAgents({on:
     machine})`.
   - The highlight starts on the last choice (shared `new-tab.last`).
+- **reopen-tab** (Cmd-Shift-T, or the palette's "Reopen closed tab"): opens the most recently closed
+  tab again, in its space and with its name. Pressed again, it goes one closed tab further back.
+  - Nothing is shown; it closes itself at once.
+  - A Claude tab resumes its session (`claude --resume <id>`) in the session's folder. A Claude tab
+    nobody typed in gets a new `claude` there.
+  - Another agent Herdr started runs its command again (`claude attach <id>` finds its background
+    session). Anything else opens a shell in the terminal's last folder.
+  - A tab with splits comes back with its terminals side by side.
+  - When its space is gone, it opens as a new space. When no closed tab is left, the toast says "No
+    closed tab to reopen".
 
 ## Built from
 
@@ -568,7 +578,7 @@ root row (titlebar none, traffic_lights [12,16], terminal_padding [14,12], divid
   - `agents_list` (switch, default on; off hides `agents`).
   - `work_panels` (switch, default on; off hides `side`).
 - Preview: `layouts/danji.svg`.
-- `keys.json`: `{"global": {"cmd-t": "mod.open:new-tab", "cmd-shift-t": "tab.new", "cmd-ctrl-[": {"command": "tab.move", "args": {"by": -1}}, "cmd-ctrl-]": {"command": "tab.move", "args": {"by": 1}}}}`. Cmd-Ctrl-[ and ] move the shown tab one place left or right (wrapping); dragging a tab onto another also moves it there.
+- `keys.json`: `{"global": {"cmd-t": "mod.open:new-tab", "cmd-shift-t": "mod.open:reopen-tab", "cmd-ctrl-[": {"command": "tab.move", "args": {"by": -1}}, "cmd-ctrl-]": {"command": "tab.move", "args": {"by": 1}}}}`. Cmd-Ctrl-[ and ] move the shown tab one place left or right (wrapping); dragging a tab onto another also moves it there.
 - Shipped mods used: `sheet-side`, `sheet-tabs`, `sheet-pane`, `files`, `changes`,
   `workspace-status`, and the new-menu's shared agent cache.
 
@@ -784,6 +794,36 @@ A 460x384 dialog. `PRESETS` in `main.js` holds the four presets. It runs `hc sen
 A 260px dialog. It uses `knownAgents({on})`, `spaces()`, `run("tab.new", {space, argv?})`, shared
 `new-menu.agents` (read only) and `new-tab.last`.
 
+#### reopen-tab
+
+A 1×1 popup with `frame: "none"` that renders an empty `div`. `init` does the work in `cx.spawn`
+and then calls `closeOverlay(props().overlay)`.
+
+- **Finding the tab**: herdr-core keeps finished terminals with their labels, last `cwd`,
+  `created_ms` and `finished_ms`.
+  - `hc ls --all --json` lists them. `hc get <t> --json` reads each one.
+  - It keeps those with a `herdr.tab` label, no `parent` and no `herdr.reopened`, whose tab is no
+    longer in `spaces()`.
+  - It groups them by tab. The tab whose last terminal finished latest wins.
+  - After a reopen it sets `herdr.reopened=1` on that tab's terminals.
+- **What each terminal runs**:
+  - With a `claude.session` label: `["claude", "--resume", <id>]` in `claude.cwd`. When no
+    `~/.claude/projects/*/<id>.jsonl` exists, it runs `["claude"]` instead.
+  - When its argv is Herdr's agent wrapper (`<shell> -lic '"$@"; exec "$0" -li' <shell> <agent…>`):
+    the agent part again.
+  - Otherwise: no argv, only the folder.
+- **Opening it**:
+  - The first terminal opens with `tab.new {space, name, folder, argv?}`. The name comes from the
+    `where` label (`<space> / <tab>`), and a bare number means the tab had no name.
+  - When the space is gone, it uses `space.new {folder, argv?}` instead.
+  - The rest open with `terminal.open {folder, argv?, place: "right"}`.
+- **`claude-session-label.sh`**: a Claude Code `SessionStart` and `SessionEnd` hook in
+  `~/.claude/settings.json`. It needs `jq`.
+  - It works only inside a Herdr terminal (`HC_TERMINAL_ID`).
+  - On start it runs `hc label $HC_TERMINAL_ID claude.session=<id> claude.cwd=<cwd>`.
+  - On an end with reason `prompt_input_exit` or `logout`, it removes both labels.
+  - It labels only when exactly one `claude` process is between it and herdr-core.
+
 ### Scripts
 
 - `install.sh` (prints Korean). Flags: `--switch`, `--yes`, `--dry-run`. It needs
@@ -797,8 +837,8 @@ A 260px dialog. It uses `knownAgents({on})`, `spaces()`, `run("tab.new", {space,
   5. Run `herdr-app check` for each mod.
   6. With `--switch`, run `layout.switch --name danji`.
   7. List what is still missing: `claude`, `gh auth`, the Jira variables, `python3`, the
-     `statusLine` entry.
-- `sync.sh` copies the nine mods back from the Herdr home into the repo, excluding the same files
+     `statusLine` entry, the reopen-tab hooks.
+- `sync.sh` copies the ten mods back from the Herdr home into the repo, excluding the same files
   plus `.input.json`, `face.json` and `look.json`.
 
 ## Watch out
@@ -831,6 +871,7 @@ The recipe and any installer must tell the person:
   | quickbar | `hc`, `ps`, `ls`, `/bin/mkdir`, `/bin/kill -0` |
   | usage | `bash`, `perl`, `security`, `plutil`, `curl` |
   | model-presets | `hc` |
+  | reopen-tab | `hc` (ls, get, label), `/bin/sh`; its hook `jq`, `ps`, `hc label` |
 
 - **Files outside a mod's own folder**:
   - assistant writes `~/.config/herdr-app/assistant/` and reads `~/.local/state/herdr-assistant/`,
@@ -838,6 +879,8 @@ The recipe and any installer must tell the person:
   - face-editor writes `mods/assistant/sprites/` (`face.json`, `look.json`, the redrawn SVGs).
   - quickbar reads `~/.local/state/herdr-claude/` and `~/.local/state/herdr-worktree-cleanup/`.
     `claude-status.sh` writes `~/.local/state/herdr-claude/`.
+  - reopen-tab checks whether `~/.claude/projects/*/<session>.jsonl` exists. It sets labels on
+    herdr-core terminals, and so does its hook.
   - install.sh writes the Herdr home's `mods/`, `layouts/`, `keys.json` and `backups/`.
 - **macOS only**: the Keychain, `pbcopy` and `open`.
 
@@ -873,6 +916,17 @@ The recipe and any installer must tell the person:
   quickbar and × buttons.
 - **The chat's position** comes from `assistant.floor`, which is saved when the pointer moves over the
   office. Before that, the chat opens at about (0, 250).
+- **Reopening a closed tab**:
+  - The process of a closed terminal is gone, and so is Claude's `~/.claude/sessions/<pid>.json`.
+    The session id has to be on the terminal before the tab closes, which is why the hook exists.
+  - A `claude -p` run from inside a session inherits `HC_TERMINAL_ID`. Without the one-`claude`
+    check, it would replace the label with its own session.
+  - Closing a tab also ends its Claude session, with reason `other`. Clearing the labels on every
+    `SessionEnd` would lose exactly the sessions it is meant to keep.
+  - Claude writes no transcript for a session nobody typed in. `--resume` on one prints "No
+    conversation found" and leaves a shell.
+  - `hc ls --json` is `{terminals: [...]}` without labels or `finished_ms`, so each finished
+    terminal needs its own `hc get`.
 - **Wide sidebars**: `u` tops out at 4px a cell.
 - **Narrow sidebars**:
   - kapt: the ramp gets a switchback only with 16+ cells left of the landing, one straight run with
@@ -886,6 +940,8 @@ The recipe and any installer must tell the person:
   - `JIRA_HOST`, `JIRA_EMAIL` and `JIRA_API_TOKEN` exported in `~/.zshrc`.
   - `python3` for the face editor and the art tools.
   - The quickbar's `statusLine` set.
+  - For reopen-tab to resume Claude sessions, `claude-session-label.sh` as `SessionStart` and
+    `SessionEnd` hooks in `~/.claude/settings.json`, and `jq`.
   - For more morning-briefing sources, MCP tools added to `assistant/.claude/settings.json`.
   - Worktrees needs a separate `worktree-cleanup` mod, which this repo doesn't include.
 - **Editing `keys.json`**: any edit, even one key, makes the file the person's own, so later Herdr
@@ -893,7 +949,7 @@ The recipe and any installer must tell the person:
 
 ## Done when
 
-- `herdr-app check` passes for all nine mods, and `herdr-app do layout.switch --name danji` shows
+- `herdr-app check` passes for all ten mods, and `herdr-app do layout.switch --name danji` shows
   the layout.
 - **The building**:
   - The sidebar shows the town band, the roof, the office floor with `Secretary · Idle` (or another
@@ -935,3 +991,6 @@ The recipe and any installer must tell the person:
   - The usage meter shows `5h` and `7d` percentages with reset times. A click refreshes it, but not
     twice within 60 s.
   - Cmd-T opens "New tab" with your installed agents and Terminal, and `T` opens a plain tab.
+  - In a Claude tab, send one message and close the tab. Cmd-Shift-T opens it again at the end of
+    its space, running `claude --resume <id>` and showing that message. Pressed again, it opens the
+    tab closed before that one.

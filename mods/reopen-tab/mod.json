@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Reopen closed tab",
+  "overlay": { "kind": "popup", "frame": "none", "width": 1, "height": 1 },
+  "palette": [
+    {
+      "title": "Reopen closed tab",
+      "command": "mod.open",
+      "args": { "name": "reopen-tab" },
+      "words": "reopen closed tab undo restore resume 닫은 탭 다시 열기 복구"
+    }
+  ]
+}

@@ -25,6 +25,14 @@ Herdr 에이전트한테 "github.com/danmin20/herdr-layout-danji 레이아웃 �
 - PR 패널: 로그인된 `gh`
 - Jira 패널: `~/.zshrc`에 `JIRA_HOST`, `JIRA_EMAIL`, `JIRA_API_TOKEN`
 - 사용량 막대: macOS에서 Claude Code 로그인. 키체인에 있는 토큰으로 Anthropic 사용량 API를 부릅니다.
+- 닫은 Claude 탭을 같은 세션으로 다시 열기: `jq`, 그리고 `~/.claude/settings.json`에 아래 훅. 없으면 새 Claude로 열립니다.
+
+  ```json
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "~/.config/herdr-app/mods/reopen-tab/claude-session-label.sh" }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "~/.config/herdr-app/mods/reopen-tab/claude-session-label.sh" }] }]
+  }
+  ```
 
 ## 들어 있는 것
 
@@ -44,6 +52,10 @@ Herdr 에이전트한테 "github.com/danmin20/herdr-layout-danji 레이아웃 �
 만들고, Claude가 티켓을 읽고 계획부터 제안합니다.
 
 **quickbar**, **model-presets**, **new-tab** 모델·effort 바꾸는 바, 프리셋 창, 새 탭 열 때 에이전트 고르는 창.
+
+**reopen-tab** Cmd-Shift-T로 방금 닫은 탭을 다시 엽니다. 누를 때마다 하나씩 더 이전에 닫은 탭이 열려요. Claude 탭은
+같은 세션(`claude --resume`)으로, 다른 탭은 같은 폴더의 셸로 돌아옵니다. 탭 안에서 돌던 프로세스는 닫을 때 끝나므로
+대화는 이어지지만 dev 서버 같은 건 다시 켜야 합니다.
 
 화면 문구는 영어입니다. 어떻게 만들어졌는지는 [RECIPE.md](RECIPE.md)에 있어요.
 
