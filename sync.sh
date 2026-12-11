@@ -13,7 +13,7 @@ set -eu
 src="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 here="$(cd "$(dirname "$0")" && pwd)"
 mod_repo="${MOD_REPO:-$(dirname "$here")/herdr-mod-danji}"
-MODS="assistant quickbar usage github-prs jira model-presets face-editor new-tab reopen-tab danji"
+MODS="assistant quickbar usage github-prs jira model-presets face-editor new-tab reopen-tab danji danji-tabs"
 SHARED="danji assistant face-editor"
 
 msg=""

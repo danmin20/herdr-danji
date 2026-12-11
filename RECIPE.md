@@ -24,7 +24,7 @@ The UI text is English. The secretary itself writes Korean, as its CLAUDE.md say
     hides it.
   - The `sheet-side` footer, 32px.
 - **Work column**:
-  - The shipped `sheet-tabs` bar, 46px.
+  - **danji-tabs**, a clone of the shipped `sheet-tabs` bar where a dragged tab follows the pointer, 46px.
   - The panes of the active tab. Each pane has a `sheet-pane` header (32px, program background).
     Panes have a 1px `border` edge, a 1px `accent` edge on focus, radius 10, a gap of 4 and
     terminal padding 14x12. A lone pane is framed too.
@@ -566,7 +566,7 @@ root row (titlebar none, traffic_lights [12,16], terminal_padding [14,12], divid
 │  │  └─ agents       block sheet-side {part: "agents"} weight 1, min 90
 │  └─ sidebar-footer  block sheet-side {part: "foot"}   32px
 └─ work column
-   ├─ tabs            block sheet-tabs                  46px
+   ├─ tabs            block danji-tabs                  46px
    ├─ work-body row   floating: assistant (mod assistant, edge right, align end, peek 58)
    │  ├─ main         block tab "active", pane header sheet-pane 32px, radius 10, gap 4, lone
    │  ├─ panel column 368px (280–900) hidden → panel-body stack: files, changes
@@ -578,8 +578,8 @@ root row (titlebar none, traffic_lights [12,16], terminal_padding [14,12], divid
   - `agents_list` (switch, default on; off hides `agents`).
   - `work_panels` (switch, default on; off hides `side`).
 - Preview: `layouts/danji.svg`.
-- `keys.json`: `{"global": {"cmd-t": "mod.open:new-tab", "cmd-shift-t": "mod.open:reopen-tab", "cmd-ctrl-[": {"command": "tab.move", "args": {"by": -1}}, "cmd-ctrl-]": {"command": "tab.move", "args": {"by": 1}}}}`. Cmd-Ctrl-[ and ] move the shown tab one place left or right (wrapping); dragging a tab onto another also moves it there.
-- Shipped mods used: `sheet-side`, `sheet-tabs`, `sheet-pane`, `files`, `changes`,
+- `keys.json`: `{"global": {"cmd-t": "mod.open:new-tab", "cmd-shift-t": "mod.open:reopen-tab", "cmd-ctrl-[": {"command": "tab.move", "args": {"by": -1}}, "cmd-ctrl-]": {"command": "tab.move", "args": {"by": 1}}}}`. Cmd-Ctrl-[ and ] move the shown tab one place left or right (wrapping); dragging a tab moves it too.
+- Shipped mods used: `sheet-side`, `sheet-pane`, `files`, `changes`,
   `workspace-status`, and the new-menu's shared agent cache.
 
 ### Mods (each `place: "none"`)
@@ -793,6 +793,21 @@ A 460x384 dialog. `PRESETS` in `main.js` holds the four presets. It runs `hc sen
 
 A 260px dialog. It uses `knownAgents({on})`, `spaces()`, `run("tab.new", {space, argv?})`, shared
 `new-menu.agents` (read only) and `new-tab.last`.
+
+#### danji-tabs
+
+`mod.clone` of the shipped `sheet-tabs` (it records `cloned_from`), so a Herdr update leaves it alone.
+Only the reordering differs:
+
+- A press selects the tab at once (a double-press still renames) and remembers where it began.
+- `on_window_mouse_move` on the row: past 5px the tab is dragged. Its offset is clamped to the row,
+  and its landing index counts the other tabs whose center lies left of its center (widths from
+  each slot's `on_size_change`, positions divided by `settings().zoom`).
+- While dragging, its slot stays as an empty spacer of the same width, and the tab itself is drawn
+  absolutely in the non-scrolling wrapper at its left minus the scroll offset, so it sits above
+  its neighbours. The tabs it has passed shift by its width with `left` and a 160ms ease-out
+  `transition`, which is dropped when the drag ends so they don't slide twice.
+- `on_window_mouse_up("left")` anywhere runs `tab.move {id, index: landing + 1}` (1 is first).
 
 #### reopen-tab
 

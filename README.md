@@ -58,6 +58,8 @@ Herdr 에이전트한테 "github.com/danmin20/herdr-layout-danji 레이아웃 �
 
 **quickbar**, **model-presets**, **new-tab** 모델·effort 바꾸는 바, 프리셋 창, 새 탭 열 때 에이전트 고르는 창.
 
+**danji-tabs** 탭 바. 탭을 끌면 커서를 따라오고, 지나친 탭들이 옆으로 비켜서 놓일 자리를 보여 줍니다.
+
 **reopen-tab** Cmd-Shift-T로 방금 닫은 탭을 다시 엽니다. 누를 때마다 하나씩 더 이전에 닫은 탭이 열려요. Claude 탭은
 같은 세션(`claude --resume`)으로, 다른 탭은 같은 폴더의 셸로 돌아옵니다. 탭 안에서 돌던 프로세스는 닫을 때 끝나므로
 대화는 이어지지만 dev 서버 같은 건 다시 켜야 합니다.
