@@ -84,6 +84,11 @@ Herdr 에이전트한테 "github.com/danmin20/herdr-layout-danji 레이아웃 �
 quickbar에 지금 모델을 띄우려면 `~/.claude/settings.json`의 `statusLine` 명령을
 `~/.config/herdr-app/mods/quickbar/claude-status.sh`로 지정하세요.
 
+## 후원
+
+마음에 드셨다면 [GitHub Sponsors](https://github.com/sponsors/danmin20)로 응원해 주세요.
+후원은 선택이고, 모든 기능은 앞으로도 무료입니다.
+
 ## 라이선스
 
 Apache-2.0
