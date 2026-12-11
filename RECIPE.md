@@ -500,7 +500,18 @@ lit at night while anyone in it is not idle.
   - Query: `assignee = currentUser() AND statusCategory != Done ORDER BY created DESC`, up to 50
     issues.
   - A row opens the issue. Its key chip copies the link ("Jira link copied"). A PR badge opens the
-    PR. + opens a Claude tab named after the key (`tab.new {name: KEY, argv: ["claude"]}`).
+    PR.
+  - + works on the issue in a worktree and space of its own, spinning while it does:
+    - The repo: the one its PRs are in (shared `prs.jira`) when that names exactly one of the repos
+      `repos.sh` finds around the spaces' folders. Otherwise a popup lists those repos (the open
+      ones first, the one last picked for the issue's project on top; type to filter, Enter, Esc).
+    - `ticket.sh <repo> <KEY> <bug|other> <root>` finds or makes the worktree, under the worktrees
+      folder (settings `worktrees.directory`, default `~/.herdr/worktrees/<repo>/<branch>`): a
+      checkout already on a branch with the key; else a branch with the key, local or on origin;
+      else a new `fix/KEY` (bugs) or `feat/KEY` from origin's default branch, not tracking it.
+    - A space already in that folder is shown. Otherwise `space.new` opens one named "KEY summary"
+      with Claude, whose first message asks it to read the ticket and propose a plan before it
+      edits anything.
   - It toasts on newly assigned issues. The grouping mode and folds are kept in localStorage.
 - **quickbar**:
   - The model and effort lists type `/model <key>` (adding `[1m]` when the session has a 1M context

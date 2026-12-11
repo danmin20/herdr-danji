@@ -1,14 +1,26 @@
 // Jira panel: issues assigned to me that aren't done.
 // Group by status, by epic (parent) or not at all; each row shows its status, type, priority and
 // the PRs the github-prs panel found for its key (shared "prs.jira").
-// A row opens the issue; its key chip copies the link; + opens a Claude tab named after the key.
+// A row opens the issue; its key chip copies the link.
+// + works on the issue in its own git worktree. The repo: the one its PRs are in, if exactly one
+// local clone has that name; else a picker (this mod again, props { pick }) of the repos near this
+// computer's spaces (repos.sh), the last pick for the issue's project first. In it, ticket.sh uses
+// a checkout already on a branch with the key, else that branch checked out, else a new fix/<KEY>
+// (bugs) or feat/<KEY> from origin's default branch. Worktrees go where Herdr's New worktree puts
+// them (settings.json worktrees.directory, default ~/.herdr/worktrees). It shows the space already
+// there, or opens a space "<KEY> <summary>" with Claude asked to read the issue and propose a plan.
+// The picker hands its pick back through shared "jira.pick" and the command jira.pick: a popup
+// closes on a press beside it, so the panel, not the picker, does the work.
 // Data: fetch.sh (Jira REST with JIRA_HOST / JIRA_EMAIL / JIRA_API_TOKEN from ~/.zshrc).
 // Refreshes every 5 minutes while the window is visible; ↻ refreshes now.
 // Toasts when an issue is newly assigned to me (never on the first load).
 // Publishes the Jira host as shared "jira.host", so github-prs can link its Jira key chips.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, theme, window, notify, checking, run, shared, setShared, appHome } from "herdr";
+import {
+  exec, theme, window, notify, checking, run, shared, setShared, appHome, home,
+  readTextFile, focused, spaces, panes, props, openOverlay, closeOverlay, nextCommand,
+} from "herdr";
 
 const EVERY = 300000;
 const MAX = 50;
@@ -32,6 +44,88 @@ const PR_BADGE = {
   draft: ["dim", "Draft"],
   merged: ["ansi5", "MERGED"],
 };
+
+const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+
+// Where a space's terminals are now: their live folders, else where it was made.
+function wheres(s, all) {
+  const tabs = new Set((s.tabs ?? []).map((t) => t.id));
+  const live = all.filter((p) => tabs.has(p.tab) && p.cwd).map((p) => p.cwd);
+  return live.length ? live : s.folder ? [s.folder] : [];
+}
+
+// The folders this computer's spaces work in, the focused terminal's first.
+function folders() {
+  const all = panes();
+  const out = [focused()?.cwd];
+  for (const s of spaces()) if (!s.machine) out.push(...wheres(s, all));
+  return [...new Set(out.filter(Boolean))];
+}
+
+const tilde = (path) => {
+  const h = home().replace(/\/$/, "");
+  return path === h || path.startsWith(`${h}/`) ? `~${path.slice(h.length)}` : path;
+};
+const base = (path) => path.replace(/\/+$/, "").split("/").pop();
+const project = (key) => key.split("-")[0];
+
+// repos.sh output as [{ path, name, open }], the focused terminal's repo first, then repos with a
+// space, then the rest by folder (the open repos' folders first) and name.
+function repoList(stdout) {
+  const map = new Map();
+  for (const line of stdout.split("\n")) {
+    const [kind, path] = line.split("\t");
+    if (!path) continue;
+    const r = map.get(path) ?? { path, name: base(path), open: false, at: map.size };
+    if (kind === "open") r.open = true;
+    map.set(path, r);
+  }
+  const list = [...map.values()];
+  const homes = new Set(list.filter((r) => r.open).map((r) => r.path.slice(0, r.path.lastIndexOf("/"))));
+  const near = (r) => (homes.has(r.path.slice(0, r.path.lastIndexOf("/"))) ? 0 : 1);
+  return list.sort((a, b) => (a.open && b.open ? a.at - b.at : 0)
+    || b.open - a.open || near(a) - near(b) || a.name.localeCompare(b.name));
+}
+
+// A space on this computer working in path (or under it).
+function spaceAt(path) {
+  const all = panes();
+  return spaces().find((s) => !s.machine && wheres(s, all).some((c) => c === path || c.startsWith(`${path}/`)));
+}
+
+// Herdr's worktrees.directory (as the shipped worktree mod reads it), default ~/.herdr/worktrees.
+async function worktreesRoot() {
+  let directory = "~/.herdr/worktrees";
+  try {
+    const raw = await readTextFile(`${appHome()}/settings.json`);
+    const set = raw ? JSON.parse(raw)?.worktrees?.directory : null;
+    if (typeof set === "string" && set.trim()) directory = set.trim();
+  } catch {}
+  if (directory === "~" || directory.startsWith("~/")) directory = home().replace(/\/$/, "") + directory.slice(1);
+  return directory.replace(/\/+$/, "");
+}
+
+const isBug = (type) => /bug|defect|버그|결함/i.test(type ?? "");
+
+// "<KEY> <summary>" for the space, the summary without leading [TAGS], 24 characters at most.
+function spaceName(i) {
+  const s = i.summary.replace(/^(\s*\[[^\]]*\]\s*)+/, "").trim();
+  return s ? `${i.key} ${s.length > 24 ? `${s.slice(0, 23).trimEnd()}…` : s}` : i.key;
+}
+
+// Claude's first message in the issue's space.
+function task(i, w) {
+  const head = `Jira ${i.key}: ${i.summary} (${i.url}).`;
+  if (w.state === "existing") {
+    return `${head} This worktree (${w.path}, branch ${w.branch}) already has work for it. `
+      + "Read the issue (description, comments, linked issues), look at git status and the branch's commits, "
+      + "then say where it stands and what's left. Don't edit files until I confirm.";
+  }
+  const from = w.state === "new" ? `, a new branch from ${w.base}` : "";
+  return `${head} You're in a new worktree for it at ${w.path}, on branch ${w.branch}${from}. `
+    + "Read the issue (description, comments, linked issues) and propose a plan: what to change, where, "
+    + "and how to check it. Don't edit files until I confirm. Dependencies may not be installed here yet.";
+}
 
 function ago(ms) {
   const s = Math.max(0, (Date.now() - ms) / 1000);
@@ -92,15 +186,31 @@ function groups(issues, mode) {
 
 export default class Jira extends View {
   init(_props, cx) {
+    // The repo picker: this mod again as a popup.
+    this.pick = props()?.pick ?? null;
+    if (this.pick) {
+      this.q = "";
+      this.sel = 0;
+      this.handle = cx.focus_handle();
+      this.handle.focus();
+      return;
+    }
     this.issues = null;
     this.error = null;
     this.loading = false;
     this.at = 0;
     this.prev = null;
+    this.busy = new Set();
     this.mode = localStorage.getItem("mode") ?? "status";
     try { this.folded = new Set(JSON.parse(localStorage.getItem("folded") ?? "[]")); } catch { this.folded = new Set(); }
     if (checking()) return;
     this.refresh(cx);
+    cx.spawn(async (cx) => {
+      for (;;) {
+        const c = await nextCommand();
+        if (c === "pick") this.picked(cx);
+      }
+    });
     cx.timer.every(EVERY, (cx) => {
       if (window()?.visible === false) return;
       this.refresh(cx);
@@ -141,6 +251,137 @@ export default class Jira extends View {
     else if (fresh.length > 1) notify({ title: `${fresh.length} new Jira issues`, body: fresh.map((i) => i.key).join(", "), level: "info" });
   }
 
+  // + : find the issue's repo, then prepare() there (see the top of this file).
+  work(i, cx) {
+    if (this.busy.has(i.key)) return;
+    this.busy.add(i.key);
+    cx.notify();
+    cx.spawn(async (cx) => {
+      let handed = false;
+      try {
+        const r = await exec("bash", [`${appHome()}/mods/jira/repos.sh`, ...folders()], { timeout: 20000 });
+        const repos = repoList(r.stdout);
+        if (!repos.length) throw new Error("No git repos near this computer's spaces. Open a space in the issue's repo.");
+        const named = new Set((shared("prs.jira")?.[i.key] ?? []).map((p) => p.repo));
+        const byPr = repos.filter((x) => named.has(x.name));
+        if (byPr.length === 1) {
+          handed = true;
+          await this.prepare(i, byPr[0].path, cx);
+          return;
+        }
+        const last = localStorage.getItem(`repo:${project(i.key)}`);
+        const first = repos.findIndex((x) => x.path === last);
+        if (first > 0) repos.unshift(...repos.splice(first, 1));
+        const issue = { key: i.key, summary: i.summary, url: i.url, type: i.type };
+        openOverlay({ mod: "jira", kind: "popup", width: 340, props: { pick: { issue, repos: repos.map(({ path, name, open }) => ({ path, name, open })) } } });
+      } catch (e) {
+        notify({ title: `${i.key}: couldn't open its worktree`, body: String(e?.message ?? e), level: "error" });
+      } finally {
+        if (!handed) {
+          this.busy.delete(i.key);
+          cx.notify();
+        }
+      }
+    });
+  }
+
+  // The picker's choice (shared "jira.pick", then the command jira.pick).
+  picked(cx) {
+    const p = shared("jira.pick");
+    setShared("jira.pick", null);
+    if (!p?.issue?.key || !p.repo) return;
+    try { localStorage.setItem(`repo:${project(p.issue.key)}`, p.repo); } catch {}
+    if (this.busy.has(p.issue.key)) return;
+    this.busy.add(p.issue.key);
+    cx.notify();
+    cx.spawn(async (cx) => { await this.prepare(p.issue, p.repo, cx); });
+  }
+
+  // The worktree for issue i in repo (ticket.sh), then its space. Clears i's busy mark.
+  async prepare(i, repo, cx) {
+    try {
+      const root = await worktreesRoot();
+      const kind = isBug(i.type) ? "bug" : "other";
+      const r = await exec("bash", [`${appHome()}/mods/jira/ticket.sh`, repo, i.key, kind, root], { timeout: 180000 });
+      const line = r.stdout.trim().split("\n").pop() ?? "";
+      const [status, ...rest] = line.split("\t");
+      if (status !== "OK") {
+        const why = status === "ERR" ? rest.join(" ") : (r.stderr || r.stdout).trim().split("\n").pop() || `ticket.sh exited with ${r.code}`;
+        throw new Error(why);
+      }
+      const [path, branch, state, from] = rest;
+      const there = spaceAt(path);
+      if (there) {
+        run("space.select", { id: there.id });
+        notify({ title: `${i.key}: its space`, body: `${there.name} · ${branch}`, level: "info", timeout: 3000 });
+        return;
+      }
+      run("space.new", { name: spaceName(i), folder: path, argv: ["claude"], task: task(i, { path, branch, state, base: from }) });
+      const what = state === "new" ? `new branch ${branch} from ${from}` : state === "checkout" ? `checked out ${branch}` : `on ${branch}`;
+      notify({ title: `${i.key}: worktree ready`, body: `${base(repo)} · ${what}`, level: "success", timeout: 4000 });
+    } catch (e) {
+      notify({ title: `${i.key}: couldn't open its worktree`, body: String(e?.message ?? e), level: "error" });
+    } finally {
+      this.busy.delete(i.key);
+      cx.notify();
+    }
+  }
+
+  // Picker: hand the repo to the panel, then close.
+  choose(r) {
+    setShared("jira.pick", { issue: this.pick.issue, repo: r.path });
+    run("jira.pick");
+    closeOverlay(props().overlay);
+  }
+
+  // Picker: type to filter, up/down, Enter or a click picks, Esc closes.
+  renderPicker() {
+    const t = theme();
+    const q = this.q.toLowerCase();
+    const rows = this.pick.repos.filter((r) => !q || r.name.toLowerCase().includes(q));
+    const on = Math.min(this.sel, Math.max(0, rows.length - 1));
+    const i = this.pick.issue;
+    return v_flex().id("pick").track_focus(this.handle).w_full().bg(t.popover).p(5).text_size(12.5)
+      .on_key_down((e, cx) => {
+        if (e.modifiers.control || e.modifiers.platform || e.modifiers.alt) return;
+        const key = e.key.toLowerCase();
+        if (key === "up" || key === "down") {
+          if (rows.length) this.sel = (on + (key === "up" ? -1 : 1) + rows.length) % rows.length;
+        } else if (key === "enter") {
+          if (rows[on]) this.choose(rows[on]);
+        } else if (key === "escape") {
+          closeOverlay(props().overlay);
+        } else if (key === "backspace") {
+          this.q = this.q.slice(0, -1);
+          this.sel = 0;
+        } else if (e.key_char && /^[\p{L}\p{N}._ -]$/u.test(e.key_char)) {
+          this.q += e.key_char;
+          this.sel = 0;
+        } else return;
+        cx.stop_propagation();
+        cx.notify();
+      })
+      .child(v_flex().px(9).pt(4).pb(6).gap(2)
+        .child(h_flex().gap(6).items_center().text_size(11)
+          .child(div().flex_none().font_medium().text_color(t.accent).child(i.key))
+          .child(div().flex_1().min_w(0).font_medium().text_color(t.muted).child("Pick its repo"))
+          .child(div().flex_none().text_color(t.dim).child("Enter · Esc")))
+        .child(div().truncate().text_size(11).text_color(t.dim).child(i.summary)))
+      .child(div().mx(5).mb(4).px(8).h(24).flex().items_center().rounded(6).border(1).border_color(t.border)
+        .text_size(11.5).text_color(this.q ? t.foreground : t.dim)
+        .child(this.q ? this.q : "Type to filter"))
+      .child(v_flex().id("repos").max_h(300).overflow_y_scrollbar()
+        .when(!rows.length, (el) => el.child(div().px(9).py(6).text_size(11.5).text_color(t.dim).child("No repo matches")))
+        .children(rows.map((r, n) => h_flex().id(`repo-${r.path}`).h(30).px(9).gap(8).rounded(6).items_center().flex_none()
+          .cursor_pointer()
+          .when(on === n, (el) => el.bg(t.selected)).when(on !== n, (el) => el.hover((s) => s.bg(t.hover)))
+          .on_click(() => this.choose(r))
+          .tooltip(tilde(r.path))
+          .child(div().flex_none().text_color(t.foreground).child(r.name))
+          .child(div().flex_1().min_w(0).truncate().text_size(10.5).text_color(t.dim).child(tilde(r.path.slice(0, r.path.lastIndexOf("/")))))
+          .when(r.open, (el) => el.child(div().flex_none().text_size(10).text_color(t.accent).child("open"))))));
+  }
+
   setMode(mode, cx) {
     this.mode = mode;
     try { localStorage.setItem("mode", mode); } catch {}
@@ -154,6 +395,7 @@ export default class Jira extends View {
   }
 
   render() {
+    if (this.pick) return this.renderPicker();
     const t = theme();
     const stop = (_e, cx) => cx.stop_propagation();
     const prs = shared("prs.jira") ?? {};
@@ -225,7 +467,13 @@ export default class Jira extends View {
                 .children(prBadges(i)),
             ),
         )
-        .child(iconButton(`new-${i.key}`, "+", `New Claude tab named ${i.key} (in this space)`, () => run("tab.new", { name: i.key, argv: ["claude"] })));
+        .child(this.busy.has(i.key)
+          ? div().id(`new-${i.key}`).size(22).flex_none().flex().items_center().justify_center()
+            .text_size(12).text_color(t.accent).frames(SPIN, 90).tooltip(`Preparing the ${i.key} worktree…`)
+            .on_mouse_down("left", stop).on_click((_e, cx) => cx.stop_propagation()).child(SPIN[0])
+          : iconButton(`new-${i.key}`, "+",
+            `Work on ${i.key} in its own worktree and space, with Claude (shows them if they exist)`,
+            (cx) => this.work(i, cx)));
     };
 
     const list = [];

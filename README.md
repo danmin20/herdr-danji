@@ -40,7 +40,8 @@ Herdr 에이전트한테 "github.com/danmin20/herdr-layout-danji 레이아웃 �
 
 **usage** Claude 요금제 5시간·주간 사용량 막대.
 
-**github-prs**, **jira** 내 PR과 내 Jira 이슈 패널.
+**github-prs**, **jira** 내 PR과 내 Jira 이슈 패널. Jira 이슈의 +를 누르면 그 이슈만의 워크트리와 스페이스를
+만들고, Claude가 티켓을 읽고 계획부터 제안합니다.
 
 **quickbar**, **model-presets**, **new-tab** 모델·effort 바꾸는 바, 프리셋 창, 새 탭 열 때 에이전트 고르는 창.
 
