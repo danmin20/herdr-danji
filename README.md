@@ -41,6 +41,10 @@ Herdr 에이전트한테 "github.com/danmin20/herdr-layout-danji 레이아웃 �
 하늘은 실제 해 뜨고 지는 시간을, 계절은 날짜를 따라갑니다. 에이전트가 일하면 책상에, 내 확인이 필요하면 머리 위에 "!",
 쉬면 침대에 가 있어요. 층을 오른쪽 클릭하면 이름을 바꿀 수 있습니다.
 
+![Status at a glance](docs/status.png)
+
+![Fourteen towns](docs/towns.png)
+
 **assistant** 늘 켜져 있는 Claude Code 비서. 아침 브리핑을 해 주고, 다른 세션이 끝나거나 나를 기다리면 알려 줍니다.
 비서를 클릭하면 대화, 침대·책상·식탁을 클릭하면 그리로 가서 자고 일하고 밥을 먹어요. 방은 건물에 맞춰 한국 집, 일본 집,
 한옥, 호텔 방 같은 식으로 바뀝니다.
